@@ -1,0 +1,81 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@xo-knee/core": [
+        "../xo-knee-core/src/core"
+      ],
+      "@xo-knee/core/*": [
+        "../xo-knee-core/src/core/*"
+      ],
+      "@xo-knee/shared-ui": [
+        "../xo-knee-shared-ui/src"
+      ],
+      "@xo-knee/shared-ui/*": [
+        "../xo-knee-shared-ui/src/*"
+      ],
+      "@xo-knee/shared": [
+        "../xo-knee-shared-ui/src"
+      ],
+      "@xo-knee/shared/*": [
+        "../xo-knee-shared-ui/src/*"
+      ],
+      "@xo-knee/types": [
+        "../xo-knee-core/src/core/types/index.ts"
+      ],
+      "@xo-knee/types/*": [
+        "../xo-knee-core/src/core/types/*"
+      ],
+      "@xo-knee/utils": [
+        "../xo-knee-core/src/core/utils/index.ts"
+      ],
+      "@xo-knee/utils/*": [
+        "../xo-knee-core/src/core/utils/*"
+      ],
+      "@xo-knee/constants": [
+        "../xo-knee-core/src/core/constants/index.ts"
+      ],
+      "@xo-knee/constants/*": [
+        "../xo-knee-core/src/core/constants/*"
+      ],
+      "@xo-knee/api-client": [
+        "../xo-knee-core/src/core/api/index.ts"
+      ],
+      "@xo-knee/api-client/*": [
+        "../xo-knee-core/src/core/api/*"
+      ],
+      "@xo-knee/host-config": [
+        "../xo-knee-core/src/core/host-config/index.ts"
+      ],
+      "@xo-knee/host-config/*": [
+        "../xo-knee-core/src/core/host-config/*"
+      ],
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "csstype": [
+        "./node_modules/csstype"
+      ]
+    },
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "src/**/*"
+  ]
+}

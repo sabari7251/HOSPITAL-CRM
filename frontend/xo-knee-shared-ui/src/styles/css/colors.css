@@ -1,0 +1,115 @@
+/**
+ * Color Tokens — CSS Custom Properties
+ * -------------------------------------
+ * Single source of truth for color. The MUI theme (buildTheme.ts) reads
+ * these via var(--token-name) so that switching [data-theme] on <html>
+ * re-colors the entire app — Host and every MFE — without a re-render.
+ *
+ * Do NOT hardcode hex values in components. Reference tokens instead:
+ *   sx={{ color: 'var(--text-primary)' }}
+ * or, preferably, via theme.palette.* (which itself resolves to these vars).
+ *
+ * Naming: --{role}-{variant}
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Brand — single primary color across the whole product                 */
+/* ---------------------------------------------------------------------- */
+:root {
+  --brand-main: #0f7b6c;
+  --brand-light: #3fa394;
+  --brand-dark: #0a5b4f;
+  --brand-contrast-text: #ffffff;
+
+  --secondary-main: #445b68;
+  --secondary-light: #6c8492;
+  --secondary-dark: #2c3e47;
+  --secondary-contrast-text: #ffffff;
+
+  /* Semantic status colors — consistent across light & dark */
+  --success-main: #2e7d32;
+  --success-light: #4caf50;
+  --success-dark: #1b5e20;
+  --success-contrast-text: #ffffff;
+
+  --warning-main: #b98900;
+  --warning-light: #f2b705;
+  --warning-dark: #8a6700;
+  --warning-contrast-text: #1a1400;
+
+  --error-main: #c62828;
+  --error-light: #e53935;
+  --error-dark: #8e0000;
+  --error-contrast-text: #ffffff;
+
+  --info-main: #0277bd;
+  --info-light: #29b6f6;
+  --info-dark: #01579b;
+  --info-contrast-text: #ffffff;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Light theme (default)                                                  */
+/* ---------------------------------------------------------------------- */
+:root,
+:root[data-theme='light'] {
+  --background-default: #f5f7f7;
+  --background-paper: #ffffff;
+
+  --surface: #ffffff;
+  --surface-hover: #f0f3f2;
+  --surface-selected: #e4f0ee;
+  --surface-tertiary: #f7f9f8;
+
+  --text-primary: #1a2421;
+  --text-secondary: #5b6b67;
+  --text-disabled: #9aa6a3;
+
+  --divider: #e1e7e5;
+  --border: #dce3e1;
+  --border-strong: #c2cbc8;
+
+  --shadow-sm: 0px 1px 2px rgba(16, 24, 22, 0.04);
+  --shadow-md: 0px 4px 16px rgba(16, 24, 22, 0.06);
+  --shadow-lg: 0px 8px 24px rgba(16, 24, 22, 0.08);
+
+  --scrollbar-track: #eef1f0;
+  --scrollbar-thumb: #c2cbc8;
+  --scrollbar-thumb-hover: #9aa6a3;
+
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dark theme — layered charcoal/navy, not an inversion of light           */
+/* ---------------------------------------------------------------------- */
+:root[data-theme='dark'] {
+  --background-default: #12181a; /* application background */
+  --background-paper: #1a2225; /* surface */
+
+  --surface: #1a2225;
+  --surface-hover: #212b2e;
+  --surface-selected: #20342f;
+  --surface-tertiary: #1e2729;
+
+  --elevated-surface: #212b2e; /* elevated surface layer */
+  --dialog-surface: #232e31; /* dialog / popover layer */
+
+  --text-primary: #edf2f1;
+  --text-secondary: #a9b5b2;
+  --text-disabled: #657370;
+
+  --divider: #2a3538;
+  --border: #2a3538;
+  --border-strong: #3b4a4d;
+
+  --shadow-sm: 0px 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0px 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0px 4px 12px rgba(0, 0, 0, 0.5);
+
+  --scrollbar-track: #1a2225;
+  --scrollbar-thumb: #3b4a4d;
+  --scrollbar-thumb-hover: #4a5c60;
+
+  color-scheme: dark;
+}

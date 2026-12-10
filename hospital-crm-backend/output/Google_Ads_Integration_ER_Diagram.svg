@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="2110" viewBox="0 0 2600 2110">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#627D98"/></marker><marker id="logicalArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#A65D03"/></marker></defs>
+<rect width="2600" height="2110" fill="#FFFFFF"/>
+<text x="60" y="58" font-family="Arial,sans-serif" font-size="36px" font-weight="700" fill="#102A43">GOOGLE ADS INTEGRATION</text>
+<text x="60" y="96" font-family="Arial,sans-serif" font-size="18px" font-weight="400" fill="#627D98">Relational schema · database relationships from migrations V1–V6</text>
+<rect x="60" y="115" width="2480" height="1" fill="#D6E1EA"/>
+<path d="M 275,298 L 275,390" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="287" y="326" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="287" y="378" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..1</text>
+<path d="M 60,215 L 25,215 L 25,900 L 60,900" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="33" y="202" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="65" y="914" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 490,215 L 575,215" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="494" y="203" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="540" y="203" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 490,520 L 540,520 L 540,300 L 575,300" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="493" y="538" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="542" y="317" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 790,474 L 790,560" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="800" y="490" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="800" y="548" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 790,862 L 790,1000" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="800" y="890" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="800" y="985" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 1005,1085 L 1090,1085" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="1010" y="1073" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="1045" y="1073" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 1005,1020 L 1060,1020 L 1060,310 L 1090,310" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="1012" y="1038" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="1064" y="328" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 790,1390 L 790,1500" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="800" y="1408" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="800" y="1489" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..1</text>
+<path d="M 1305,1280 L 1305,1415" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="1315" y="1300" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="1315" y="1402" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 1520,1090 L 1570,1090 L 1570,1665 L 1605,1665" fill="none" stroke="#627D98" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="1527" y="1077" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">1</text>
+<text x="1574" y="1648" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#627D98">0..N</text>
+<path d="M 1820,868 L 1820,1040" fill="none" stroke="#A65D03" stroke-width="2.4" stroke-dasharray="10 8" marker-end="url(#logicalArrow)"/>
+<text x="1830" y="883" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">1</text>
+<text x="1830" y="1027" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">0..1</text>
+<text x="505" y="488" font-family="Arial,sans-serif" font-size="12px" font-weight="700" fill="#627D98">integration_id FK</text>
+<text x="1008" y="730" font-family="Arial,sans-serif" font-size="12px" font-weight="700" fill="#627D98">campaign_id FK</text>
+<text x="830" y="1460" font-family="Arial,sans-serif" font-size="12px" font-weight="700" fill="#627D98">campaign_id FK + UNIQUE</text>
+<text x="1350" y="1360" font-family="Arial,sans-serif" font-size="12px" font-weight="700" fill="#627D98">ad_group_id FK</text>
+<text x="1450" y="1660" font-family="Arial,sans-serif" font-size="12px" font-weight="700" fill="#627D98">ad_group_id FK</text>
+<rect x="60" y="150" width="430" height="148" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M68,150 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="76" y="182" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">organizations</text>
+<text x="75" y="227" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="75" y="249" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">name : VARCHAR(255)</text>
+<text x="75" y="271" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at : TIMESTAMPTZ</text>
+<text x="75" y="293" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">updated_at : TIMESTAMPTZ</text>
+<rect x="60" y="390" width="430" height="324" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M68,390 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="76" y="422" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">marketing_oauth_integrations</text>
+<text x="75" y="467" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="75" y="489" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="75" y="511" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">provider : VARCHAR(32)</text>
+<text x="75" y="533" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="75" y="555" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">encrypted_access_token : TEXT</text>
+<text x="75" y="577" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">encrypted_refresh_token : TEXT</text>
+<text x="75" y="599" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">token_expires_at : TIMESTAMPTZ</text>
+<text x="75" y="621" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">scopes : VARCHAR(512)</text>
+<text x="75" y="643" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">external_account_email : VARCHAR(255)</text>
+<text x="75" y="665" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">connected_at / disconnected_at : TIMESTAMPTZ</text>
+<text x="75" y="687" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<text x="75" y="709" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (organization_id, provider)  [UQ]</text>
+<rect x="60" y="820" width="430" height="258" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M68,820 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="76" y="852" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">marketing_oauth_state_tokens</text>
+<text x="75" y="897" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="75" y="919" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="75" y="941" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">provider : VARCHAR(32)</text>
+<text x="75" y="963" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">state_token : VARCHAR(255)  [UQ]</text>
+<text x="75" y="985" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">redirect_after : VARCHAR(512)</text>
+<text x="75" y="1007" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">expires_at : TIMESTAMPTZ</text>
+<text x="75" y="1029" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">used : BOOLEAN</text>
+<text x="75" y="1051" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">initiated_by : VARCHAR(255)</text>
+<text x="75" y="1073" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at : TIMESTAMPTZ</text>
+<rect x="575" y="150" width="430" height="346" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M583,150 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="591" y="182" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_accounts</text>
+<text x="590" y="227" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="590" y="249" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="590" y="271" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">integration_id : UUID  [FK]</text>
+<text x="590" y="293" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">customer_id : VARCHAR(32)</text>
+<text x="590" y="315" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">descriptive_name : VARCHAR(255)</text>
+<text x="590" y="337" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">currency_code : VARCHAR(16)</text>
+<text x="590" y="359" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">time_zone : VARCHAR(64)</text>
+<text x="590" y="381" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">test_account / manager_account : BOOLEAN</text>
+<text x="590" y="403" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">account_status : VARCHAR(32)</text>
+<text x="590" y="425" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">is_selected : BOOLEAN</text>
+<text x="590" y="447" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">last_synced_at : TIMESTAMPTZ</text>
+<text x="590" y="469" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<text x="590" y="491" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (organization_id, customer_id)  [UQ]</text>
+<rect x="575" y="560" width="430" height="324" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M583,560 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="591" y="592" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_campaign_budgets</text>
+<text x="590" y="637" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="590" y="659" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="590" y="681" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">google_ads_account_id : UUID  [FK]</text>
+<text x="590" y="703" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_budget_id : VARCHAR(64)</text>
+<text x="590" y="725" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">resource_name : VARCHAR(255)</text>
+<text x="590" y="747" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">name : VARCHAR(255)</text>
+<text x="590" y="769" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">amount_micros : BIGINT</text>
+<text x="590" y="791" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">delivery_method : VARCHAR(32)</text>
+<text x="590" y="813" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">explicitly_shared : BOOLEAN</text>
+<text x="590" y="835" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="590" y="857" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<text x="590" y="879" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (organization_id, resource_name)  [UQ]</text>
+<rect x="575" y="1000" width="430" height="390" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M583,1000 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="591" y="1032" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">marketing_campaigns  (provider = GOOGLE)</text>
+<text x="590" y="1077" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="590" y="1099" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="590" y="1121" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">google_ads_account_id : UUID  [FK, NULL]</text>
+<text x="590" y="1143" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">budget_id : UUID  [FK, NULL]</text>
+<text x="590" y="1165" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">provider : VARCHAR(32)</text>
+<text x="590" y="1187" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_campaign_id : VARCHAR(64)</text>
+<text x="590" y="1209" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_resource_name : VARCHAR(255)</text>
+<text x="590" y="1231" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">name : VARCHAR(255)</text>
+<text x="590" y="1253" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">advertising_channel_type : VARCHAR(64)</text>
+<text x="590" y="1275" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">bidding_strategy_type : VARCHAR(64)</text>
+<text x="590" y="1297" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">target_cpa_micros : BIGINT</text>
+<text x="590" y="1319" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">target_roas : DOUBLE PRECISION</text>
+<text x="590" y="1341" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="590" y="1363" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">start_date / end_date : DATE</text>
+<text x="590" y="1385" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<rect x="1090" y="180" width="430" height="280" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1098,180 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1106" y="212" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_location_criteria</text>
+<text x="1105" y="257" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1105" y="279" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="1105" y="301" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">campaign_id : UUID  [FK]</text>
+<text x="1105" y="323" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_criterion_id : VARCHAR(64)</text>
+<text x="1105" y="345" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">resource_name : VARCHAR(255)</text>
+<text x="1105" y="367" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">geo_target_constant : VARCHAR(128)</text>
+<text x="1105" y="389" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">location_name : VARCHAR(255)</text>
+<text x="1105" y="411" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">negative : BOOLEAN</text>
+<text x="1105" y="433" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="1105" y="455" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at : TIMESTAMPTZ</text>
+<rect x="1090" y="1000" width="430" height="280" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1098,1000 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1106" y="1032" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_ad_groups</text>
+<text x="1105" y="1077" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1105" y="1099" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="1105" y="1121" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">campaign_id : UUID  [FK]</text>
+<text x="1105" y="1143" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_ad_group_id : VARCHAR(64)</text>
+<text x="1105" y="1165" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">resource_name : VARCHAR(255)</text>
+<text x="1105" y="1187" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">name : VARCHAR(255)</text>
+<text x="1105" y="1209" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">ad_group_type : VARCHAR(64)</text>
+<text x="1105" y="1231" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">cpc_bid_micros : BIGINT</text>
+<text x="1105" y="1253" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="1105" y="1275" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<rect x="1090" y="1415" width="430" height="302" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1098,1415 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1106" y="1447" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_keywords</text>
+<text x="1105" y="1492" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1105" y="1514" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="1105" y="1536" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">ad_group_id : UUID  [FK]</text>
+<text x="1105" y="1558" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_criterion_id : VARCHAR(64)</text>
+<text x="1105" y="1580" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">resource_name : VARCHAR(255)</text>
+<text x="1105" y="1602" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">keyword_text : VARCHAR(255)</text>
+<text x="1105" y="1624" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">match_type : VARCHAR(32)</text>
+<text x="1105" y="1646" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">cpc_bid_micros : BIGINT</text>
+<text x="1105" y="1668" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">negative : BOOLEAN</text>
+<text x="1105" y="1690" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="1105" y="1712" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at : TIMESTAMPTZ</text>
+<rect x="1605" y="1480" width="430" height="368" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1613,1480 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1621" y="1512" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_ads_advertisements</text>
+<text x="1620" y="1557" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1620" y="1579" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="1620" y="1601" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">ad_group_id : UUID  [FK]</text>
+<text x="1620" y="1623" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_ad_id : VARCHAR(64)</text>
+<text x="1620" y="1645" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">resource_name : VARCHAR(255)</text>
+<text x="1620" y="1667" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">ad_type : VARCHAR(64)</text>
+<text x="1620" y="1689" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">headlines_json : TEXT</text>
+<text x="1620" y="1711" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">descriptions_json : TEXT</text>
+<text x="1620" y="1733" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">final_urls_json : TEXT</text>
+<text x="1620" y="1755" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">path1 / path2 : VARCHAR(30)</text>
+<text x="1620" y="1777" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(32)</text>
+<text x="1620" y="1799" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">approval_status : VARCHAR(64)</text>
+<text x="1620" y="1821" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">policy_topics_json : TEXT</text>
+<text x="1620" y="1843" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at / updated_at : TIMESTAMPTZ</text>
+<rect x="575" y="1500" width="430" height="280" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M583,1500 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="591" y="1532" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_lead_forms</text>
+<text x="590" y="1577" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">form_id : VARCHAR(64)  [PK]</text>
+<text x="590" y="1599" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="590" y="1621" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">campaign_id : UUID  [FK, UQ]</text>
+<text x="590" y="1643" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_campaign_id : VARCHAR(64)</text>
+<text x="590" y="1665" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">google_resource_name : VARCHAR(255)</text>
+<text x="590" y="1687" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">webhook_secret_hash : VARCHAR(64)</text>
+<text x="590" y="1709" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">schema_version : INTEGER</text>
+<text x="590" y="1731" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">webhook_url : TEXT</text>
+<text x="590" y="1753" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(24)</text>
+<text x="590" y="1775" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">created_at : TIMESTAMPTZ</text>
+<rect x="1605" y="610" width="430" height="258" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1613,610 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1621" y="642" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">google_lead_webhook_events</text>
+<text x="1620" y="687" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1620" y="709" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">form_id : VARCHAR(64)  (no FK)</text>
+<text x="1620" y="731" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">organization_id : UUID  (no FK)</text>
+<text x="1620" y="753" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">external_lead_id : VARCHAR(255)  [UQ]</text>
+<text x="1620" y="775" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">payload : JSONB</text>
+<text x="1620" y="797" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">processing_status : VARCHAR(24)</text>
+<text x="1620" y="819" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">processing_attempts : INTEGER</text>
+<text x="1620" y="841" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">last_error : TEXT</text>
+<text x="1620" y="863" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">received_at / processed_at : TIMESTAMPTZ</text>
+<rect x="1605" y="1040" width="430" height="390" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M1613,1040 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="1621" y="1072" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">leads  (Google-mapped fields)</text>
+<text x="1620" y="1117" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="1620" y="1139" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="1620" y="1161" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">first_name : VARCHAR(100)</text>
+<text x="1620" y="1183" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">mobile_number : VARCHAR(20)</text>
+<text x="1620" y="1205" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">email : VARCHAR(255)</text>
+<text x="1620" y="1227" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">lead_status : VARCHAR(30)</text>
+<text x="1620" y="1249" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">lead_source : VARCHAR(50)</text>
+<text x="1620" y="1271" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">campaign : VARCHAR(150)</text>
+<text x="1620" y="1293" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">marketing_platform : VARCHAR(30)</text>
+<text x="1620" y="1315" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">platform_lead_id : VARCHAR(100)</text>
+<text x="1620" y="1337" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">campaign_id : VARCHAR(100)  (external ID)</text>
+<text x="1620" y="1359" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">ad_group_id / ad_id : VARCHAR(100)  (external IDs)</text>
+<text x="1620" y="1381" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">click_id : VARCHAR(255)</text>
+<text x="1620" y="1403" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">conversion_value : NUMERIC(18,2)</text>
+<text x="1620" y="1425" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (organization_id, marketing_platform, platform_lead_id)  [UQ]</text>
+<rect x="2120" y="240" width="430" height="434" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M2128,240 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="2136" y="272" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">marketing_campaign_daily_metrics  (shared)</text>
+<text x="2135" y="317" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="2135" y="339" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="2135" y="361" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">provider : VARCHAR(32)</text>
+<text x="2135" y="383" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">account_id : VARCHAR(128)  (external ID)</text>
+<text x="2135" y="405" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">campaign_id : VARCHAR(128)  (external ID)</text>
+<text x="2135" y="427" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">campaign_name : VARCHAR(255)</text>
+<text x="2135" y="449" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">campaign_status : VARCHAR(32)</text>
+<text x="2135" y="471" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">metric_date : DATE</text>
+<text x="2135" y="493" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">currency_code : VARCHAR(16)</text>
+<text x="2135" y="515" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">impressions / reach : BIGINT</text>
+<text x="2135" y="537" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">clicks / link_clicks : BIGINT</text>
+<text x="2135" y="559" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">spend : NUMERIC(18,6)</text>
+<text x="2135" y="581" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">conversions : NUMERIC(18,6)</text>
+<text x="2135" y="603" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">ctr : NUMERIC(18,8)</text>
+<text x="2135" y="625" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">cpc / cpm / frequency : NUMERIC(18,6)</text>
+<text x="2135" y="647" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">synced_at : TIMESTAMPTZ</text>
+<text x="2135" y="669" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (org, provider, account, campaign, date)  [UQ]</text>
+<rect x="2120" y="850" width="430" height="280" rx="8" fill="#FFFFFF" stroke="#D6E1EA" stroke-width="2"/>
+<path d="M2128,850 h414 a8,8 0 0 1 8,8 v42 h-430 v-42 a8,8 0 0 1 8,-8" fill="#102A43"/>
+<text x="2136" y="882" font-family="Arial,sans-serif" font-size="16px" font-weight="700" fill="#FFFFFF">marketing_reporting_syncs  (shared)</text>
+<text x="2135" y="927" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#0E8A83">id : UUID  [PK]</text>
+<text x="2135" y="949" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#6750A4">organization_id : UUID  [FK]</text>
+<text x="2135" y="971" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">provider : VARCHAR(32)</text>
+<text x="2135" y="993" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">account_id : VARCHAR(128)  (external ID)</text>
+<text x="2135" y="1015" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">status : VARCHAR(24)</text>
+<text x="2135" y="1037" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">range_start / range_end : DATE</text>
+<text x="2135" y="1059" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">started_at / completed_at : TIMESTAMPTZ</text>
+<text x="2135" y="1081" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">records_synced : INTEGER</text>
+<text x="2135" y="1103" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">error_message : TEXT</text>
+<text x="2135" y="1125" font-family="Arial,sans-serif" font-size="13px" font-weight="700" fill="#A65D03">UNIQUE (org, provider, account)  [UQ]</text>
+<rect x="60" y="1900" width="2480" height="150" rx="8" fill="#F4F7FA" stroke="#D6E1EA"/>
+<line x1="88" y1="1935" x2="170" y2="1935" stroke="#627D98" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="185" y="1941" font-family="Arial,sans-serif" font-size="14px" font-weight="700" fill="#243B53">Declared database foreign key</text>
+<line x1="500" y1="1935" x2="582" y2="1935" stroke="#A65D03" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#logicalArrow)"/>
+<text x="597" y="1941" font-family="Arial,sans-serif" font-size="14px" font-weight="700" fill="#243B53">Logical / external-ID link only · no database FK</text>
+<text x="88" y="1975" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">Key tags: [PK] primary key · [FK] foreign key · [UQ] unique constraint. organization_id is an enforced FK wherever tagged; webhook-event organization_id is nullable and has no FK.</text>
+<text x="88" y="2004" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">Reporting tables are shared across providers. campaign_id and account_id there are provider IDs, not UUID foreign keys to CRM campaign/account rows.</text>
+<text x="88" y="2033" font-family="Arial,sans-serif" font-size="13px" font-weight="400" fill="#243B53">Lead attribution columns campaign_id, ad_group_id and ad_id are external strings. google_lead_webhook_events.form_id is also not constrained to google_lead_forms.</text>
+</svg>

@@ -1,0 +1,10 @@
+/**
+ * Single entry point for all shared CSS. Import ONLY this file from
+ * the Host (and, if an MFE truly runs standalone in dev, from that
+ * MFE's dev entry). Order matters: colors/spacing/fonts define the
+ * variables that global.css then consumes.
+ */
+@import './colors.css';
+@import './spacing.css';
+@import './fonts.css';
+@import './global.css';

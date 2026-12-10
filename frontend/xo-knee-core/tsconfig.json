@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@xo-knee/shared-ui": ["../xo-knee-shared-ui/src/index.ts"],
+      "@xo-knee/shared-ui/*": ["../xo-knee-shared-ui/src/*", "../xo-knee-shared-ui/*"],
+      "@xo-knee/shared": ["../xo-knee-shared-ui/src/index.ts"],
+      "@xo-knee/shared/*": ["../xo-knee-shared-ui/src/*", "../xo-knee-shared-ui/*"],
+      "@xo-knee/enterprise-admin": ["./src/stubs/enterprise-admin.tsx"],
+      "@xo-knee/enterprise-admin/*": ["./src/stubs/enterprise-admin.tsx"],
+      "@xo-knee/core": ["./src/core/index.ts"],
+      "@xo-knee/core/*": ["./src/core/*"],
+      "@xo-knee/api-client": ["./src/core/api/index.ts"],
+      "@xo-knee/api-client/*": ["./src/core/api/*"],
+      "@xo-knee/types": ["./src/core/types/index.ts"],
+      "@xo-knee/types/*": ["./src/core/types/*"],
+      "@xo-knee/utils": ["./src/core/utils/index.ts"],
+      "@xo-knee/utils/*": ["./src/core/utils/*"],
+      "@xo-knee/constants": ["./src/core/constants/index.ts"],
+      "@xo-knee/constants/*": ["./src/core/constants/*"],
+      "@xo-knee/host-config": ["./src/core/host-config/index.ts"],
+      "@xo-knee/host-config/*": ["./src/core/host-config/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx", "src/**/__tests__"]
+}

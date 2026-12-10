@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+
+    /* Incremental compilation */
+    "incremental": true,
+    "tsBuildInfoFile": ".tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "declarationDir": "dist",
+    "rootDir": "..",
+
+    "strict": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@xo-knee/types": ["../xo-knee-core/src/core/types/index.ts"],
+      "@xo-knee/types/*": ["../xo-knee-core/src/core/types/*"],
+      "@xo-knee/constants": ["../xo-knee-core/src/core/constants/index.ts"],
+      "@xo-knee/constants/*": ["../xo-knee-core/src/core/constants/*"],
+      "@xo-knee/utils": ["../xo-knee-core/src/core/utils/index.ts"],
+      "@xo-knee/utils/*": ["../xo-knee-core/src/core/utils/*"],
+      "@xo-knee/api-client": ["../xo-knee-core/src/core/api/index.ts"],
+      "@xo-knee/api-client/*": ["../xo-knee-core/src/core/api/*"],
+      "@xo-knee/host-config": ["../xo-knee-core/src/core/host-config/index.ts"],
+      "@xo-knee/host-config/*": ["../xo-knee-core/src/core/host-config/*"],
+      "@xo-knee/core": ["../xo-knee-core/src/core/index.ts"],
+      "@xo-knee/core/*": ["../xo-knee-core/src/core/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"],
+
+
+}
