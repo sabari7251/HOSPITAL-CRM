@@ -1,6 +1,7 @@
 /**
  * Admin API Client — communicates with hospital-crm-backend (/api/v1/admin/**)
  */
+import { authStorage } from './authSession';
 
 const BACKEND_ROOT =
   (process.env.REACT_APP_HOSPITAL_BACKEND_URL as string)?.replace(/\/api\/v1\/?$/, '') ||
@@ -69,6 +70,11 @@ export interface UserRequest {
   department: DepartmentType;
   roleId?: string | null;
   status?: UserStatus;
+  password?: string;
+  shiftWindow?: string;
+  primaryChannel?: string;
+  specialization?: string;
+  departmentScope?: string;
 }
 
 export interface AdEngineConfigResponse {
@@ -147,7 +153,7 @@ async function adminRequest<T>(
   const method = options.method || 'GET';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'X-Organization-Id': options.ctx?.organizationId || DEFAULT_ORG_ID,
+    ...authStorage.getAuthHeaders(options.ctx?.organizationId),
   };
 
   if (method !== 'GET') {

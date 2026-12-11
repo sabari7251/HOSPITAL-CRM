@@ -7,6 +7,7 @@ import java.util.UUID;
 public record LeadServiceItemResponse(
         UUID id,
         UUID leadId,
+        String serviceId,
         String serviceName,
         String category,
         String enquiryNotes,

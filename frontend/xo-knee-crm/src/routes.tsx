@@ -108,6 +108,13 @@ export const routes: IRoute[] = [
         icon: 'Calendar',
       },
       {
+        id: 'CRM-services',
+        path: '/crm/services',
+        name: 'Services',
+        label: 'Services',
+        icon: 'Stethoscope',
+      },
+      {
         id: 'CRM-reports',
         path: '/crm/reports',
         name: 'Reports',

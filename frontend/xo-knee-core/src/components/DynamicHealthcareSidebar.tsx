@@ -48,6 +48,45 @@ interface DynamicHealthcareSidebarProps {
 const SIDEBAR_WIDTH = 276;
 const SIDEBAR_WIDTH_COLLAPSED = 72;
 
+const DEPT_DEFAULT_PAGES: Record<string, string[]> = {
+  ADMIN: [
+    'dashboard', 'leads', 'contacts', 'appointments', 'activities', 'tasks',
+    'campaigns', 'marketing-metrics', 'manager-workflow', 'content-tasks', 'admin', 'settings', 'reports',
+  ],
+  MANAGER: [
+    'dashboard', 'leads', 'contacts', 'campaigns', 'marketing-metrics', 'manager-workflow', 'reports',
+  ],
+  SERVICE_DESK: [
+    'dashboard', 'leads', 'contacts', 'appointments', 'activities', 'tasks',
+  ],
+  CONTENT_MANAGER: [
+    'dashboard', 'content-tasks', 'campaigns', 'marketing-metrics',
+  ],
+};
+
+function getStoredCrmAuthUser(): { department?: string; allowedPages?: string[] } | null {
+  try {
+    const raw = localStorage.getItem('hospital_crm_auth_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isCrmPathAllowed(
+  itemPath: string | undefined,
+  authUser: { department?: string; allowedPages?: string[] } | null
+): boolean {
+  if (!authUser) return true;
+  if (authUser.department === 'ADMIN') return true;
+  const p = (itemPath || 'dashboard').replace(/^\/+/, '').toLowerCase();
+  const pageKey = p.startsWith('marketing/metrics') ? 'marketing-metrics' : p.split('/')[0] || 'dashboard';
+  const explicit = (authUser.allowedPages || []).map((x) => x.toLowerCase());
+  if (explicit.includes(pageKey)) return true;
+  const deptPages = DEPT_DEFAULT_PAGES[authUser.department || ''] || [];
+  return deptPages.includes(pageKey);
+}
+
 /**
  * Dynamic Healthcare Sidebar Component
  * Generates navigation from route metadata
@@ -78,6 +117,17 @@ export const DynamicHealthcareSidebar = React.forwardRef<
     // When inside a module, load that module's own nav (from its MFE).
     const [moduleNav, setModuleNav] = React.useState<ModuleNav | null>(null);
     const [expandedModuleSections, setExpandedModuleSections] = React.useState<Set<string>>(new Set());
+    const [crmAuthUser, setCrmAuthUser] = React.useState(() => getStoredCrmAuthUser());
+
+    React.useEffect(() => {
+      const sync = () => setCrmAuthUser(getStoredCrmAuthUser());
+      window.addEventListener('hospital-crm-auth-changed', sync);
+      window.addEventListener('storage', sync);
+      return () => {
+        window.removeEventListener('hospital-crm-auth-changed', sync);
+        window.removeEventListener('storage', sync);
+      };
+    }, []);
 
     React.useEffect(() => {
       let active = true;
@@ -473,7 +523,13 @@ export const DynamicHealthcareSidebar = React.forwardRef<
         {/* Middle: module nav items (grouped into sections if available) */}
         <List sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', py: 1, px: collapsed ? 0.5 : 0 }}>
           {moduleNav.sections && moduleNav.sections.length > 0
-            ? moduleNav.sections.map((section) => {
+            ? moduleNav.sections
+                .map((section) => ({
+                  ...section,
+                  items: section.items.filter((item) => isCrmPathAllowed(item.path, crmAuthUser)),
+                }))
+                .filter((section) => section.items.length > 0)
+                .map((section) => {
                 const isExpanded = expandedModuleSections.has(section.id);
                 const hasActiveItem = section.items.some((item) => isModuleItemActive(item.path));
 
@@ -566,7 +622,9 @@ export const DynamicHealthcareSidebar = React.forwardRef<
                   </React.Fragment>
                 );
               })
-            : moduleNav.items.map((item) => {
+            : moduleNav.items
+                .filter((item) => isCrmPathAllowed(item.path, crmAuthUser))
+                .map((item) => {
                 const active = isModuleItemActive(item.path);
                 const target = `${(moduleBase || '').replace(/\/$/, '')}${item.path ? `/${item.path}` : ''}`;
                 const row = (

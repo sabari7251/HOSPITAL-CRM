@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -63,7 +64,11 @@ public class LeadController {
             @RequestParam(required = false) LeadStatus status,
             @RequestParam(required = false) String query,
             @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(leadService.list(organizationContext.requireOrganizationId(), status, query, pageable));
+        UUID orgId = organizationContext.requireOrganizationId();
+        UUID assigneeFilter = organizationContext.hasRole("ROLE_SERVICE_DESK")
+                ? organizationContext.requireUserUuid()
+                : null;
+        return ResponseEntity.ok(leadService.list(orgId, status, query, pageable, assigneeFilter));
     }
 
     @PutMapping("/{leadId}")
@@ -82,12 +87,18 @@ public class LeadController {
             @PathVariable UUID leadId,
             @RequestBody LeadAssignRequest request
     ) {
+        if (organizationContext.hasRole("ROLE_SERVICE_DESK")) {
+            throw new AccessDeniedException("Only Managers or Admins can assign leads.");
+        }
         return ResponseEntity.ok(leadService.assign(
                 organizationContext.requireOrganizationId(), leadId, request.assignedToUserId()));
     }
 
     @PostMapping("/bulk-assign")
     public ResponseEntity<List<LeadResponse>> bulkAssign(@Valid @RequestBody LeadBulkAssignRequest request) {
+        if (organizationContext.hasRole("ROLE_SERVICE_DESK")) {
+            throw new AccessDeniedException("Only Managers or Admins can assign leads.");
+        }
         return ResponseEntity.ok(leadService.bulkAssign(
                 organizationContext.requireOrganizationId(), request.leadIds(), request.assignedToUserId()));
     }
@@ -188,8 +199,19 @@ public class LeadController {
     ) {
         UUID orgId = organizationContext.requireOrganizationId();
         leadService.requireLead(orgId, leadId);
+        UUID assignee = request.assignedToUserId() != null
+                ? request.assignedToUserId()
+                : organizationContext.requireUserUuid();
+        CrmTaskRequest effective = new CrmTaskRequest(
+                request.title(),
+                request.channel(),
+                request.dueAt(),
+                request.reminderAt(),
+                request.status(),
+                assignee
+        );
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(collaborationService.addTask(orgId, ENTITY_TYPE, leadId, request));
+                .body(collaborationService.addTask(orgId, ENTITY_TYPE, leadId, effective));
     }
 
     @PatchMapping("/{leadId}/tasks/{taskId}")

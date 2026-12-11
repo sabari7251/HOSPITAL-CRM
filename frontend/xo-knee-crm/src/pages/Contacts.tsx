@@ -43,7 +43,7 @@ import {
   type Tone,
 } from '../components/crm';
 
-const LIFECYCLE_STAGES: LifecycleStage[] = ['LEAD', 'QUALIFIED', 'PATIENT', 'INACTIVE'];
+const LIFECYCLE_STAGES: LifecycleStage[] = ['PATIENT', 'INACTIVE'];
 
 const LIFECYCLE_TONE: Record<LifecycleStage, Tone> = {
   LEAD: 'info',
@@ -108,12 +108,12 @@ const Contacts: React.FC = () => {
 
   const kpis = useMemo(() => {
     const patients = rows.filter((c) => c.lifecycleStage === 'PATIENT').length;
-    const qualified = rows.filter((c) => c.lifecycleStage === 'QUALIFIED').length;
+    const inactive = rows.filter((c) => c.lifecycleStage === 'INACTIVE').length;
     const fromLeads = rows.filter((c) => Boolean(c.convertedFromLeadId)).length;
     return [
       { label: 'Total contacts', value: total, tone: 'primary' as Tone, icon: <Users size={15} /> },
       { label: 'Patients', value: patients, tone: 'success' as Tone, icon: <UserCheck size={15} /> },
-      { label: 'Qualified', value: qualified, tone: 'warning' as Tone, icon: <Star size={15} /> },
+      { label: 'Inactive', value: inactive, tone: 'neutral' as Tone, icon: <Star size={15} /> },
       { label: 'Converted from Leads', value: fromLeads, tone: 'info' as Tone, icon: <ContactIcon size={15} /> },
     ];
   }, [rows, total]);
@@ -251,8 +251,6 @@ const Contacts: React.FC = () => {
   const tabs = [
     { label: 'All', value: 'ALL' },
     { label: 'Patients', value: 'PATIENT' },
-    { label: 'Qualified', value: 'QUALIFIED' },
-    { label: 'Leads', value: 'LEAD' },
     { label: 'Inactive', value: 'INACTIVE' },
   ];
 

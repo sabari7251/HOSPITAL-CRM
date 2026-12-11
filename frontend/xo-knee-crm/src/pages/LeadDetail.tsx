@@ -7,9 +7,12 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   Grid,
   IconButton,
+  InputLabel,
   MenuItem,
+  Select,
   Snackbar,
   TextField,
   Typography,
@@ -31,6 +34,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useCrmAuth } from '../context/CrmAuthContext';
 import { adminApi, type UserResponse } from '../api/adminApi';
 import {
   leadsApi,
@@ -42,6 +46,9 @@ import {
   type LeadStageHistory,
   type LeadStatus,
 } from '../api/leadsApi';
+import servicesData from '../data/services.json';
+import type { HospitalService } from './Services';
+import { appointmentsApi } from '../api/appointmentsApi';
 import {
   EmptyState,
   IdentityPanel,
@@ -72,6 +79,7 @@ const LeadDetail: React.FC = () => {
   const navigate = useNavigate();
   const theme = useTheme();
   const t = crmTokens(theme);
+  const { user } = useCrmAuth();
 
   const [lead, setLead] = useState<Lead | null>(null);
   const [services, setServices] = useState<LeadServiceItem[]>([]);
@@ -86,7 +94,13 @@ const LeadDetail: React.FC = () => {
 
   const [stageDialogTarget, setStageDialogTarget] = useState<LeadStatus | null>(null);
   const [stageReason, setStageReason] = useState('');
-  const [appointmentDate, setAppointmentDate] = useState('');
+  const [apptOpen, setApptOpen] = useState(false);
+  const [apptDoctorId, setApptDoctorId] = useState('dr-001');
+  const [apptDate, setApptDate] = useState('');
+  const [apptTime, setApptTime] = useState('');
+  const [apptServiceType, setApptServiceType] = useState('Consultation');
+  const [apptRoomNumber, setApptRoomNumber] = useState('');
+  const [apptBusy, setApptBusy] = useState(false);
 
   const [assignOpen, setAssignOpen] = useState(false);
   const [assignUserId, setAssignUserId] = useState('');
@@ -174,7 +188,7 @@ const LeadDetail: React.FC = () => {
       const created = await leadsApi.addService(id, serviceDraft);
       setServices((prev) => [created, ...prev]);
       setServiceOpen(false);
-      setServiceDraft({ serviceName: '', category: 'Consultation', enquiryNotes: '', estimatedValue: undefined });
+      setServiceDraft({ serviceId: undefined, serviceName: '', category: 'Consultation', enquiryNotes: '', estimatedValue: undefined });
       setToast('Service added to lead');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to add service');
@@ -199,36 +213,64 @@ const LeadDetail: React.FC = () => {
       return;
     }
     setStageReason('');
-    setAppointmentDate('');
     setStageDialogTarget(target);
   };
 
   const confirmStageTransition = async () => {
     if (!lead || !stageDialogTarget || !stageReason.trim()) return;
-    if (stageDialogTarget === 'CONVERTED' && !appointmentDate) return;
     setBusy(true);
     try {
       const updated = await leadsApi.updateStatus(
         lead.id,
         stageDialogTarget,
         stageReason.trim(),
-        lead.assignedToUserName || 'Service Desk',
-        stageDialogTarget === 'CONVERTED' ? appointmentDate : undefined
+        user?.fullName || lead.assignedToUserName || 'Service Desk'
       );
       setLead(updated);
       const hist = await leadsApi.listHistory(lead.id).catch(() => []);
       setHistory(hist);
+      const wasConverted = stageDialogTarget === 'CONVERTED';
       setStageDialogTarget(null);
       setStageReason('');
       setToast(
-        stageDialogTarget === 'CONVERTED'
+        wasConverted
           ? 'Lead converted to Patient Contact'
           : `Stage moved to ${stageDialogTarget}`
       );
+      if (wasConverted) {
+        setApptDate('');
+        setApptTime('');
+        setApptServiceType('Consultation');
+        setApptRoomNumber('');
+        setApptOpen(true);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to update stage');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const submitAppointment = async () => {
+    if (!lead || !apptDate || !apptTime) return;
+    setApptBusy(true);
+    try {
+      await appointmentsApi.create({
+        lead,
+        doctorId: apptDoctorId.trim() || 'dr-001',
+        appointmentDate: apptDate,
+        appointmentTime: apptTime,
+        serviceType: apptServiceType,
+        roomNumber: apptRoomNumber.trim(),
+        status: 'SCHEDULED',
+        confirmationStatus: 'PENDING',
+      });
+      setApptOpen(false);
+      setToast('Appointment scheduled successfully!');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to schedule appointment');
+    } finally {
+      setApptBusy(false);
     }
   };
 
@@ -626,12 +668,14 @@ const LeadDetail: React.FC = () => {
         </Box>
       </SectionCard>
       <SectionCard title="Service Desk Owner" icon={<UserCheck size={16} />} dense>
-        <Typography sx={{ fontSize: 13.5, mb: 1.5 }}>
+        <Typography sx={{ fontSize: 13.5, mb: user?.department === 'SERVICE_DESK' ? 0 : 1.5 }}>
           {lead.assignedToUserName ? `Assigned to ${lead.assignedToUserName}` : 'Not assigned yet.'}
         </Typography>
-        <Button fullWidth variant="outlined" size="small" onClick={() => setAssignOpen(true)}>
-          {lead.assignedToUserId ? 'Reassign' : 'Assign Service Desk'}
-        </Button>
+        {user?.department !== 'SERVICE_DESK' && (
+          <Button fullWidth variant="outlined" size="small" onClick={() => setAssignOpen(true)}>
+            {lead.assignedToUserId ? 'Reassign' : 'Assign Service Desk'}
+          </Button>
+        )}
       </SectionCard>
     </>
   );
@@ -647,7 +691,11 @@ const LeadDetail: React.FC = () => {
         title={fullName}
         subtitle={<StatusChip label={lead.leadStatus} tone={STATUS_TONE[lead.leadStatus]} />}
         onBack={() => navigate('../leads')}
-        secondaryAction={{ label: 'Assign', icon: <UserCheck size={16} />, onClick: () => setAssignOpen(true) }}
+        secondaryAction={
+          user?.department === 'SERVICE_DESK'
+            ? undefined
+            : { label: 'Assign', icon: <UserCheck size={16} />, onClick: () => setAssignOpen(true) }
+        }
         overflowActions={[
           { label: 'Delete lead', icon: <Trash2 size={15} />, onClick: remove, tone: 'danger' },
         ]}
@@ -714,37 +762,57 @@ const LeadDetail: React.FC = () => {
       <Dialog open={serviceOpen} onClose={() => setServiceOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>Add Service / Enquiry</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
-          <TextField
-            size="small"
-            label="Service Name"
-            placeholder="e.g., Knee Replacement Consultation, MRI Scan"
-            value={serviceDraft.serviceName}
-            onChange={(e) => setServiceDraft((p) => ({ ...p, serviceName: e.target.value }))}
-            required
-          />
-          <TextField
-            size="small"
-            label="Category"
-            value={serviceDraft.category || ''}
-            onChange={(e) => setServiceDraft((p) => ({ ...p, category: e.target.value }))}
-          />
-          <TextField
-            size="small"
-            type="number"
-            label="Estimated Value (optional)"
-            value={serviceDraft.estimatedValue ?? ''}
-            onChange={(e) =>
-              setServiceDraft((p) => ({
-                ...p,
-                estimatedValue: e.target.value ? Number(e.target.value) : undefined,
-              }))
-            }
-          />
+          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+            Select a service from available hospital services:
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 280, overflowY: 'auto', pr: 0.5 }}>
+            {(servicesData as HospitalService[]).map((svc) => {
+              const selected = serviceDraft.serviceId === svc.id;
+              return (
+                <Box
+                  key={svc.id}
+                  onClick={() =>
+                    setServiceDraft((p) => ({
+                      ...p,
+                      serviceId: svc.id,
+                      serviceName: svc.name,
+                      category: svc.category,
+                      estimatedValue: svc.price,
+                    }))
+                  }
+                  sx={{
+                    p: 1.5,
+                    borderRadius: `${t.radius.sm}px`,
+                    border: `1.5px solid ${selected ? theme.palette.primary.main : t.border}`,
+                    bgcolor: selected ? theme.palette.action.selected : 'transparent',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    '&:hover': { borderColor: theme.palette.primary.main },
+                  }}
+                >
+                  <Box>
+                    <Typography variant="body2" fontWeight={700}>
+                      {svc.name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {svc.category} · {svc.department} · {svc.duration}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" fontWeight={700} color="primary.main" sx={{ whiteSpace: 'nowrap' }}>
+                    ₹{svc.price.toLocaleString('en-IN')}
+                  </Typography>
+                </Box>
+              );
+            })}
+          </Box>
           <TextField
             size="small"
             multiline
             rows={2}
-            label="Enquiry Notes"
+            label="Enquiry Notes (optional)"
             value={serviceDraft.enquiryNotes || ''}
             onChange={(e) => setServiceDraft((p) => ({ ...p, enquiryNotes: e.target.value }))}
           />
@@ -766,19 +834,6 @@ const LeadDetail: React.FC = () => {
             Transitioning from <strong>{lead.leadStatus}</strong> to <strong>{stageDialogTarget}</strong>.
             A reason is mandatory for audit and lead history tracking.
           </Typography>
-          {stageDialogTarget === 'CONVERTED' && (
-            <TextField
-              fullWidth
-              type="date"
-              size="small"
-              label="Appointment Date *"
-              value={appointmentDate}
-              onChange={(e) => setAppointmentDate(e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              sx={{ mb: 2 }}
-              required
-            />
-          )}
           <TextField
             autoFocus
             fullWidth
@@ -797,9 +852,103 @@ const LeadDetail: React.FC = () => {
           <Button
             variant="contained"
             onClick={confirmStageTransition}
-            disabled={!stageReason.trim() || (stageDialogTarget === 'CONVERTED' && !appointmentDate) || busy}
+            disabled={!stageReason.trim() || busy}
           >
             {busy ? 'Saving...' : `Confirm ${stageDialogTarget}`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Schedule New Appointment Dialog (shown after converting a lead) */}
+      <Dialog open={apptOpen} onClose={() => !apptBusy && setApptOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>Schedule New Appointment</DialogTitle>
+        <DialogContent sx={{ pt: '12px !important' }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Patient"
+                value={`${lead.firstName || ''} ${lead.lastName || ''}`.trim() || lead.email || lead.mobileNumber || ''}
+                disabled
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Doctor ID"
+                value={apptDoctorId}
+                onChange={(e) => setApptDoctorId(e.target.value)}
+                disabled={apptBusy}
+                placeholder="e.g., dr-001"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Date"
+                type="date"
+                value={apptDate}
+                onChange={(e) => setApptDate(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                disabled={apptBusy}
+                required
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Time"
+                type="time"
+                value={apptTime}
+                onChange={(e) => setApptTime(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                disabled={apptBusy}
+                required
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <FormControl fullWidth size="small" disabled={apptBusy}>
+                <InputLabel>Service Type</InputLabel>
+                <Select
+                  value={apptServiceType}
+                  onChange={(e) => setApptServiceType(e.target.value)}
+                  label="Service Type"
+                >
+                  <MenuItem value="Consultation">Consultation</MenuItem>
+                  <MenuItem value="Follow-up">Follow-up</MenuItem>
+                  <MenuItem value="Diagnostic">Diagnostic</MenuItem>
+                  <MenuItem value="Surgery">Surgery</MenuItem>
+                  <MenuItem value="Physiotherapy">Physiotherapy</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Room Number"
+                value={apptRoomNumber}
+                onChange={(e) => setApptRoomNumber(e.target.value)}
+                disabled={apptBusy}
+                placeholder="e.g., A-201"
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outlined" onClick={() => setApptOpen(false)} disabled={apptBusy}>
+            Skip for now
+          </Button>
+          <Button
+            variant="contained"
+            onClick={submitAppointment}
+            disabled={!apptDate || !apptTime || apptBusy}
+          >
+            {apptBusy ? 'Scheduling...' : 'Schedule Appointment'}
           </Button>
         </DialogActions>
       </Dialog>

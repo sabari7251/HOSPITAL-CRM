@@ -56,6 +56,12 @@ public class CampaignController {
         return ResponseEntity.ok(googleLeadFormService.listAll(organizationId));
     }
 
+    @PostMapping("/google-lead-forms/sync")
+    public ResponseEntity<List<GoogleLeadFormResponse>> syncGoogleLeadForms() {
+        UUID organizationId = organizationContext.requireOrganizationId();
+        return ResponseEntity.ok(googleLeadFormService.syncFromGoogle(organizationId));
+    }
+
     @PostMapping
     public ResponseEntity<CampaignResponse> createCampaign(@Valid @RequestBody CreateCampaignRequest request) {
         UUID organizationId = organizationContext.requireOrganizationId();

@@ -64,9 +64,26 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public Page<LeadResponse> list(UUID organizationId, LeadStatus status, String query, Pageable pageable) {
+        return list(organizationId, status, query, pageable, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<LeadResponse> list(UUID organizationId, LeadStatus status, String query, Pageable pageable, UUID assignedToUserId) {
         String normalizedQuery = StringUtils.hasText(query) ? query.trim() : null;
         Page<Lead> page;
-        if (normalizedQuery == null) {
+        if (assignedToUserId != null) {
+            if (normalizedQuery == null) {
+                page = status == null
+                        ? leadRepository.findAllByOrganizationIdAndAssignedToUserId(organizationId, assignedToUserId, pageable)
+                        : leadRepository.findAllByOrganizationIdAndLeadStatusAndAssignedToUserId(organizationId, status, assignedToUserId, pageable);
+            } else {
+                String lowerPattern = "%" + normalizedQuery.toLowerCase(Locale.ROOT) + "%";
+                String rawPattern = "%" + normalizedQuery + "%";
+                page = status == null
+                        ? leadRepository.searchByOrganizationIdAndAssignee(organizationId, assignedToUserId, lowerPattern, rawPattern, pageable)
+                        : leadRepository.searchByOrganizationIdAndStatusAndAssignee(organizationId, status, assignedToUserId, lowerPattern, rawPattern, pageable);
+            }
+        } else if (normalizedQuery == null) {
             page = status == null
                     ? leadRepository.findAllByOrganizationId(organizationId, pageable)
                     : leadRepository.findAllByOrganizationIdAndLeadStatus(organizationId, status, pageable);
@@ -234,6 +251,7 @@ public class LeadService {
         LeadServiceItem item = LeadServiceItem.builder()
                 .organizationId(organizationId)
                 .leadId(leadId)
+                .serviceId(trimToNull(request.serviceId()))
                 .serviceName(request.serviceName().trim())
                 .category(trimToNull(request.category()))
                 .enquiryNotes(trimToNull(request.enquiryNotes()))
@@ -310,6 +328,7 @@ public class LeadService {
         return new LeadServiceItemResponse(
                 item.getId(),
                 item.getLeadId(),
+                item.getServiceId(),
                 item.getServiceName(),
                 item.getCategory(),
                 item.getEnquiryNotes(),

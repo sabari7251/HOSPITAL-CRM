@@ -1,26 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Snackbar, useTheme } from '@mui/material';
-import { Activity as ActivityIcon, Phone, Mail, MessageCircle, Smile } from 'lucide-react';
-import { activityApi } from '../api/crmClient';
+import { Alert, Box, MenuItem, Snackbar, TextField } from '@mui/material';
+import { Activity as ActivityIcon, Phone, Mail, MessageCircle, CheckCircle2 } from 'lucide-react';
+import { activitiesApi, type ActivityItem } from '../api/activitiesApi';
+import { adminApi, type UserResponse } from '../api/adminApi';
+import { useCrmAuth } from '../context/CrmAuthContext';
 import {
-  KpiHeader, FilterToolbar, Timeline, SectionCard, crmTokens, type TimelineEvent, type Tone,
+  KpiHeader,
+  FilterToolbar,
+  Timeline,
+  SectionCard,
+  type TimelineEvent,
+  type Tone,
 } from '../components/crm';
 
-type Filter = 'ALL' | 'CALL' | 'EMAIL' | 'WHATSAPP' | 'POSITIVE';
-
-const asArray = (res: any): any[] => (res?.content as any[]) || (Array.isArray(res) ? res : []);
+type Filter = 'ALL' | 'CALL' | 'EMAIL' | 'WHATSAPP' | 'NOTE' | 'STAGE_CHANGE' | 'TASK_DONE';
 
 /**
- * Activities — a unified activity feed (calls, emails, WhatsApp, meetings) with
- * sentiment. The backend has no single "all activities" endpoint, so we merge
- * the channel feeds; a filter switches to a single channel/sentiment feed.
+ * Activities — unified activity feed (calls, emails, WhatsApp, stage transitions, completed follow-ups)
+ * scoped per Service Desk member, with a team-member filter for Admins and Managers.
  */
 const Activities: React.FC = () => {
-  const theme = useTheme();
-  const t = crmTokens(theme);
+  const { user } = useCrmAuth();
+  const isServiceDesk = user?.department === 'SERVICE_DESK';
 
-  const [items, setItems] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>({});
+  const [items, setItems] = useState<ActivityItem[]>([]);
+  const [teamUsers, setTeamUsers] = useState<UserResponse[]>([]);
+  const [memberFilter, setMemberFilter] = useState<string>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -31,32 +36,22 @@ const Activities: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      if (filter === 'ALL') {
-        const [calls, emails, wa, s] = await Promise.all([
-          activityApi.getCalls(0, 50).catch(() => ({ content: [] })),
-          activityApi.getEmails(0, 50).catch(() => ({ content: [] })),
-          activityApi.getWhatsApp(0, 50).catch(() => ({ content: [] })),
-          activityApi.getStats(30).catch(() => ({})),
-        ]);
-        const merged = [...asArray(calls), ...asArray(emails), ...asArray(wa)];
-        setItems(merged);
-        setStats(s || {});
-      } else {
-        const res =
-          filter === 'CALL' ? await activityApi.getCalls(0, 100)
-          : filter === 'EMAIL' ? await activityApi.getEmails(0, 100)
-          : filter === 'WHATSAPP' ? await activityApi.getWhatsApp(0, 100)
-          : await activityApi.getPositiveSentiment(0, 100);
-        setItems(asArray(res));
-        const s = await activityApi.getStats(30).catch(() => ({}));
-        setStats(s || {});
-      }
+      const [activityList, usersRes] = await Promise.all([
+        activitiesApi.list({
+          type: filter,
+          userId: !isServiceDesk && memberFilter !== 'ALL' ? memberFilter : undefined,
+          limit: 150,
+        }),
+        !isServiceDesk ? adminApi.listUsers().catch(() => []) : Promise.resolve([]),
+      ]);
+      setItems(activityList || []);
+      setTeamUsers(usersRes);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load activities');
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, isServiceDesk, memberFilter]);
 
   useEffect(() => {
     load();
@@ -68,44 +63,86 @@ const Activities: React.FC = () => {
       .filter((a) => {
         if (!q) return true;
         return (
-          (a.subject || '').toLowerCase().includes(q) ||
+          (a.title || '').toLowerCase().includes(q) ||
           (a.description || '').toLowerCase().includes(q) ||
-          (a.outcome || '').toLowerCase().includes(q)
+          (a.entityName || '').toLowerCase().includes(q) ||
+          (a.actorName || '').toLowerCase().includes(q)
         );
       })
       .map((a) => {
-        const sentimentTone: Tone | undefined =
-          a.sentiment === 'POSITIVE' ? 'success' : a.sentiment === 'NEGATIVE' ? 'error' : undefined;
+        const tone: Tone | undefined =
+          a.type === 'TASK_DONE' ? 'success' : a.type === 'STAGE_CHANGE' ? 'info' : undefined;
+        const timelineType: TimelineEvent['type'] =
+          a.type === 'CALL' || a.type === 'EMAIL' || a.type === 'WHATSAPP'
+            ? a.type
+            : a.type === 'STAGE_CHANGE'
+            ? 'STAGE'
+            : a.type === 'TASK_DONE'
+            ? 'TASK'
+            : 'NOTE';
+        const entityLabel = a.entityName ? `${a.entityType === 'CONTACT' ? 'Contact' : 'Lead'}: ${a.entityName}` : '';
         return {
           id: a.id,
-          type: (a.type || 'NOTE') as TimelineEvent['type'],
-          title: a.subject || a.type || 'Activity',
-          description: [a.description, a.outcome, a.sentiment ? `Sentiment: ${a.sentiment}` : null]
-            .filter(Boolean)
-            .join(' · '),
-          actor: a.createdBy,
-          timestamp: a.createdAt || a.activityDate,
-          tone: sentimentTone,
+          type: timelineType,
+          title: entityLabel ? `${a.title || a.type || 'Activity'} — ${entityLabel}` : a.title || a.type || 'Activity',
+          description: a.description || undefined,
+          actor: a.actorName || undefined,
+          timestamp: a.createdAt,
+          tone,
         } as TimelineEvent;
-      })
-      .sort((x, y) => (y.timestamp || '').localeCompare(x.timestamp || ''));
+      });
   }, [items, search]);
 
-  const kpis = useMemo(
-    () => [
-      { label: 'Calls (30d)', value: stats.callCount ?? 0, tone: 'info' as Tone, icon: <Phone size={15} /> },
-      { label: 'Emails (30d)', value: stats.emailCount ?? 0, tone: 'primary' as Tone, icon: <Mail size={15} /> },
-      { label: 'WhatsApp (30d)', value: stats.whatsappCount ?? 0, tone: 'success' as Tone, icon: <MessageCircle size={15} /> },
-      { label: 'Total (30d)', value: stats.totalCount ?? (stats.callCount || 0) + (stats.emailCount || 0) + (stats.whatsappCount || 0), tone: 'warning' as Tone, icon: <Smile size={15} /> },
-    ],
-    [stats],
-  );
+  const kpis = useMemo(() => {
+    const calls = items.filter((i) => i.type === 'CALL').length;
+    const emailsAndWa = items.filter((i) => i.type === 'EMAIL' || i.type === 'WHATSAPP').length;
+    const stageOrTasks = items.filter((i) => i.type === 'STAGE_CHANGE' || i.type === 'TASK_DONE').length;
+    return [
+      { label: 'Calls', value: calls, tone: 'info' as Tone, icon: <Phone size={15} /> },
+      { label: 'Emails & WhatsApp', value: emailsAndWa, tone: 'primary' as Tone, icon: <Mail size={15} /> },
+      { label: 'Stages & Tasks', value: stageOrTasks, tone: 'success' as Tone, icon: <CheckCircle2 size={15} /> },
+      { label: 'Total', value: items.length, tone: 'warning' as Tone, icon: <MessageCircle size={15} /> },
+    ];
+  }, [items]);
 
   return (
     <Box sx={{ p: 3 }}>
-      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+          {error}
+        </Alert>
+      )}
 
-      <KpiHeader title="Activities" subtitle="Every touchpoint across your customers" icon={<ActivityIcon size={22} />} kpis={kpis} />
+      <KpiHeader
+        title="Activities"
+        subtitle={
+          isServiceDesk
+            ? 'Your logged calls, messages, stage changes, and completed tasks'
+            : 'Every touchpoint across your team and customers'
+        }
+        icon={<ActivityIcon size={22} />}
+        kpis={kpis}
+      />
+
+      {!isServiceDesk && teamUsers.length > 0 && (
+        <Box sx={{ mb: 2, maxWidth: 280 }}>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label="Filter by Team Member"
+            value={memberFilter}
+            onChange={(e) => setMemberFilter(e.target.value)}
+          >
+            <MenuItem value="ALL">All Team Members</MenuItem>
+            {teamUsers.map((u) => (
+              <MenuItem key={u.id} value={u.id}>
+                {u.fullName || u.email} ({u.department})
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
+      )}
 
       <FilterToolbar
         search={search}
@@ -116,7 +153,9 @@ const Activities: React.FC = () => {
           { label: 'Calls', value: 'CALL' },
           { label: 'Emails', value: 'EMAIL' },
           { label: 'WhatsApp', value: 'WHATSAPP' },
-          { label: 'Positive', value: 'POSITIVE' },
+          { label: 'Notes', value: 'NOTE' },
+          { label: 'Stage Changes', value: 'STAGE_CHANGE' },
+          { label: 'Completed Tasks', value: 'TASK_DONE' },
         ]}
         activeTab={filter}
         onTabChange={(v) => setFilter(v as Filter)}

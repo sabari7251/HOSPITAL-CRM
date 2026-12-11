@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Container, Paper, Box, Dialog, TextField, FormControl, InputLabel, Select, MenuItem, Typography, Grid, Card, CardContent, Chip, IconButton, CircularProgress, Alert, Snackbar } from '@mui/material';
 import { Button, StatusBadge } from '@xo-knee/shared';
 import { Calendar, Clock as ClockIcon, Plus, Edit, Delete, Eye, AlertCircle, CheckCircle, User, MapPin } from 'lucide-react';
-import { appointmentApi, leadApi } from '../api/crmClient';
+import { appointmentsApi } from '../api/appointmentsApi';
+import { contactsApi } from '../api/contactsApi';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -55,15 +56,27 @@ const Appointments: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-        
-        const response = (await appointmentApi.getAll(0, 100)) as PageResponse;
-        setAppointments(response.content || []);
-        
-        // Also fetch leads for the dialog
-        const leadsResponse = (await leadApi.getAll(0, 100)) as any;
-        setLeads(leadsResponse.content || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load appointments');
+
+        const [apptRes, contactsRes] = await Promise.allSettled([
+          appointmentsApi.getAll(0, 100),
+          contactsApi.list({ page: 0, size: 100 }),
+        ]);
+
+        if (apptRes.status === 'fulfilled') {
+          const response = apptRes.value as PageResponse;
+          setAppointments(response.content || []);
+        } else {
+          setError(
+            apptRes.reason instanceof Error
+              ? apptRes.reason.message
+              : 'Failed to load appointments'
+          );
+        }
+
+        if (contactsRes.status === 'fulfilled') {
+          const contactsPage = contactsRes.value as any;
+          setLeads(contactsPage.content || []);
+        }
       } finally {
         setLoading(false);
       }
@@ -96,7 +109,7 @@ const Appointments: React.FC = () => {
         return;
       }
       
-      await appointmentApi.create({
+      await appointmentsApi.create({
         lead: newAppointment.lead,
         doctorId: newAppointment.doctorId,
         appointmentDate: newAppointment.appointmentDate,
@@ -111,7 +124,7 @@ const Appointments: React.FC = () => {
       handleCloseDialog();
       
       // Refresh appointments
-      const response = (await appointmentApi.getAll(0, 100)) as PageResponse;
+      const response = (await appointmentsApi.getAll(0, 100)) as PageResponse;
       setAppointments(response.content || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to schedule appointment');
@@ -123,11 +136,11 @@ const Appointments: React.FC = () => {
   const handleConfirmAppointment = async (id: string) => {
     try {
       setError(null);
-      await appointmentApi.confirm(id);
+      await appointmentsApi.confirm(id);
       setSuccess('Appointment confirmed!');
       
       // Refresh
-      const response = (await appointmentApi.getAll(0, 100)) as PageResponse;
+      const response = (await appointmentsApi.getAll(0, 100)) as PageResponse;
       setAppointments(response.content || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to confirm appointment');
@@ -139,11 +152,11 @@ const Appointments: React.FC = () => {
     
     try {
       setError(null);
-      await appointmentApi.cancel(id, 'Cancelled by user');
+      await appointmentsApi.cancel(id, 'Cancelled by user');
       setSuccess('Appointment cancelled');
       
       // Refresh
-      const response = (await appointmentApi.getAll(0, 100)) as PageResponse;
+      const response = (await appointmentsApi.getAll(0, 100)) as PageResponse;
       setAppointments(response.content || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to cancel appointment');
@@ -155,11 +168,11 @@ const Appointments: React.FC = () => {
     
     try {
       setError(null);
-      await appointmentApi.delete(id);
+      await appointmentsApi.delete(id);
       setSuccess('Appointment deleted');
       
       // Refresh
-      const response = (await appointmentApi.getAll(0, 100)) as PageResponse;
+      const response = (await appointmentsApi.getAll(0, 100)) as PageResponse;
       setAppointments(response.content || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete appointment');

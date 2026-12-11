@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
+  Chip,
   FormControl,
   Grid,
   InputLabel,
   MenuItem,
   Select,
+  Stack,
   Step,
   StepLabel,
   Stepper,
@@ -15,6 +17,15 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material';
+
+const GEO_PRESETS = [
+  { id: 2356, name: 'India' },
+  { id: 1007788, name: 'Chennai' },
+  { id: 1007768, name: 'Bengaluru' },
+  { id: 1007785, name: 'Mumbai' },
+  { id: 1007751, name: 'Delhi' },
+  { id: 1007765, name: 'Hyderabad' },
+];
 import { Button } from '@xo-knee/shared';
 import { CheckCircle2 } from 'lucide-react';
 import { marketingCampaignsApi, type GoogleBudget } from '../../api/marketingCampaignsApi';
@@ -41,10 +52,14 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
   const [campaignName, setCampaignName] = useState('');
   const [channelType, setChannelType] = useState('SEARCH');
   const [biddingStrategy, setBiddingStrategy] = useState('MAXIMIZE_CONVERSIONS');
+  const [selectedGeoIds, setSelectedGeoIds] = useState<number[]>([2356]);
+  const [customGeoId, setCustomGeoId] = useState('');
 
   const [adGroupId, setAdGroupId] = useState('');
   const [adGroupName, setAdGroupName] = useState('');
   const [cpcBid, setCpcBid] = useState('25');
+  const [keywordsText, setKeywordsText] = useState('');
+  const [keywordMatchType, setKeywordMatchType] = useState<'BROAD' | 'PHRASE' | 'EXACT'>('PHRASE');
 
   const [adFormat, setAdFormat] = useState<'SEARCH' | 'DISPLAY'>('SEARCH');
   const [headline1, setHeadline1] = useState('');
@@ -112,6 +127,18 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
         biddingStrategyType: biddingStrategy,
       });
       setCampaignId(created.id);
+      const locs: { geoTargetConstantId: number; locationName?: string; negative?: boolean }[] = selectedGeoIds.map((gid) => ({
+        geoTargetConstantId: gid,
+        locationName: GEO_PRESETS.find((g) => g.id === gid)?.name,
+        negative: false,
+      }));
+      const parsedCustom = Number(customGeoId.trim());
+      if (customGeoId.trim() && Number.isFinite(parsedCustom) && parsedCustom > 0 && !selectedGeoIds.includes(parsedCustom)) {
+        locs.push({ geoTargetConstantId: parsedCustom, negative: false });
+      }
+      if (locs.length > 0) {
+        await marketingCampaignsApi.addGoogleLocations(created.id, locs);
+      }
       if (channelType === 'DISPLAY') setAdFormat('DISPLAY');
       setStep(2);
     } catch (e) {
@@ -135,6 +162,18 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
         cpcBidMicros: Math.round(Number(cpcBid || 25) * 1_000_000),
       });
       setAdGroupId(created.id);
+      const kwList = keywordsText
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean)
+        .map((text) => ({
+          text,
+          matchType: keywordMatchType,
+          negative: false,
+        }));
+      if (kwList.length > 0) {
+        await marketingCampaignsApi.addGoogleKeywords(created.id, kwList);
+      }
       setStep(3);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to create Google Ad Group');
@@ -200,8 +239,11 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
           businessName: businessName.trim(),
           headline: headlines[0],
           description: descriptions[0],
+          callToAction: 'LEARN_MORE',
+          callToActionDescription: 'Learn more about our services',
           privacyPolicyUrl: privacyUrl.trim(),
-          callToActionType: 'LEARN_MORE',
+          fields: ['FULL_NAME', 'EMAIL', 'PHONE_NUMBER'],
+          googleKey: crypto.randomUUID().replace(/-/g, ''),
         });
       }
       onSuccess(`Google Ad "${headlines[0]}" submitted for Manager approval!`);
@@ -322,6 +364,40 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
               </Select>
             </FormControl>
           </Grid>
+          <Grid item xs={12}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+              GeoLocation Targeting (click to toggle)
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1.25 }}>
+              {GEO_PRESETS.map((g) => {
+                const active = selectedGeoIds.includes(g.id);
+                return (
+                  <Chip
+                    key={g.id}
+                    label={`${g.name} (${g.id})`}
+                    size="small"
+                    color={active ? 'primary' : 'default'}
+                    variant={active ? 'filled' : 'outlined'}
+                    onClick={() =>
+                      setSelectedGeoIds((prev) =>
+                        prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev, g.id]
+                      )
+                    }
+                    sx={{ cursor: 'pointer' }}
+                  />
+                );
+              })}
+            </Stack>
+            <TextField
+              fullWidth
+              size="small"
+              type="number"
+              label="Additional Geo Target Constant ID (optional)"
+              placeholder="e.g., 20469 for Tamil Nadu"
+              value={customGeoId}
+              onChange={(e) => setCustomGeoId(e.target.value)}
+            />
+          </Grid>
           <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button variant="outlined" onClick={() => setStep(0)}>Back</Button>
             <Button variant="contained" onClick={handleStep2Campaign} disabled={busy}>
@@ -353,6 +429,30 @@ export const GoogleWizardStepper: React.FC<GoogleWizardStepperProps> = ({ onSucc
               value={cpcBid}
               onChange={(e) => setCpcBid(e.target.value)}
             />
+          </Grid>
+          <Grid item xs={12} sm={8}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Keywords (comma-separated, optional)"
+              placeholder="e.g., knee replacement surgery, robotic knee specialist"
+              value={keywordsText}
+              onChange={(e) => setKeywordsText(e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={12} sm={4}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Match Type</InputLabel>
+              <Select
+                label="Match Type"
+                value={keywordMatchType}
+                onChange={(e) => setKeywordMatchType(e.target.value as 'BROAD' | 'PHRASE' | 'EXACT')}
+              >
+                <MenuItem value="BROAD">BROAD</MenuItem>
+                <MenuItem value="PHRASE">PHRASE</MenuItem>
+                <MenuItem value="EXACT">EXACT</MenuItem>
+              </Select>
+            </FormControl>
           </Grid>
           <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button variant="outlined" onClick={() => setStep(1)}>Back</Button>

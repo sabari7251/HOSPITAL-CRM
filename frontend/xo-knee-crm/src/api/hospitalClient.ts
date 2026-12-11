@@ -1,6 +1,7 @@
 /**
  * Shared HTTP client for hospital-crm-backend (/api/v1/**)
  */
+import { authStorage } from './authSession';
 
 const BACKEND_ROOT =
   (process.env.REACT_APP_HOSPITAL_BACKEND_URL as string)?.replace(/\/api\/v1\/?$/, '') ||
@@ -36,7 +37,7 @@ export async function hospitalRequest<T>(
   const method = options.method || 'GET';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'X-Organization-Id': options.organizationId || DEFAULT_ORG_ID,
+    ...authStorage.getAuthHeaders(options.organizationId),
   };
 
   if (method !== 'GET') {

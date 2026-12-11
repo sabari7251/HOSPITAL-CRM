@@ -44,6 +44,12 @@ public class CrmUser {
     @Column(length = 32)
     private String phone;
 
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Column(name = "last_login_at")
+    private Instant lastLoginAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 64)
     private DepartmentType department;

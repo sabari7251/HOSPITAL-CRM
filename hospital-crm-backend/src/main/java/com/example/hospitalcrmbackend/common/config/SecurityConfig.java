@@ -1,5 +1,6 @@
 package com.example.hospitalcrmbackend.common.config;
 
+import com.example.hospitalcrmbackend.common.security.JwtAuthenticationFilter;
 import com.example.hospitalcrmbackend.common.security.OrganizationContextFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +10,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -22,10 +25,18 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final OrganizationContextFilter organizationContextFilter;
 
-    public SecurityConfig(OrganizationContextFilter organizationContextFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+                          OrganizationContextFilter organizationContextFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.organizationContextFilter = organizationContextFilter;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
@@ -36,6 +47,7 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(eh -> eh.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register-admin", "/api/v1/auth/admin-exists").permitAll()
                         .requestMatchers("/api/v1/marketing/oauth/google/callback").permitAll()
                         .requestMatchers("/api/integrations/meta/oauth/callback").permitAll()
                         .requestMatchers("/api/webhooks/meta").permitAll()
@@ -43,7 +55,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(organizationContextFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(organizationContextFilter, JwtAuthenticationFilter.class)
                 .build();
     }
 

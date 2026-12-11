@@ -59,6 +59,7 @@ export interface LeadRequest {
 export interface LeadServiceItem {
   id: string;
   leadId: string;
+  serviceId?: string | null;
   serviceName: string;
   category?: string | null;
   enquiryNotes?: string | null;
@@ -70,6 +71,7 @@ export interface LeadServiceItem {
 }
 
 export interface LeadServiceItemRequest {
+  serviceId?: string;
   serviceName: string;
   category?: string;
   enquiryNotes?: string;

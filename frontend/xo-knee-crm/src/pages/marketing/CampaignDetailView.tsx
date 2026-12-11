@@ -33,7 +33,9 @@ import {
   type GoogleAd,
   type GoogleAdGroup,
   type GoogleCampaign,
+  type GoogleKeyword,
   type GoogleLeadFormResponse,
+  type GoogleLocationCriterion,
   type MetaAd,
   type MetaAdSet,
   type MetaCampaign,
@@ -60,6 +62,13 @@ export default function CampaignDetailView() {
   const [gAdGroups, setGAdGroups] = useState<GoogleAdGroup[]>([]);
   const [gAds, setGAds] = useState<GoogleAd[]>([]);
   const [gLeadForm, setGLeadForm] = useState<GoogleLeadFormResponse | null>(null);
+  const [gLocations, setGLocations] = useState<GoogleLocationCriterion[]>([]);
+  const [gKeywordsByGroup, setGKeywordsByGroup] = useState<Record<string, GoogleKeyword[]>>({});
+  const [newGeoId, setNewGeoId] = useState('');
+  const [newGeoName, setNewGeoName] = useState('');
+  const [kwDialogGroupId, setKwDialogGroupId] = useState<string | null>(null);
+  const [newKeywordsText, setNewKeywordsText] = useState('');
+  const [newKeywordMatchType, setNewKeywordMatchType] = useState<'BROAD' | 'PHRASE' | 'EXACT'>('PHRASE');
 
   // Meta state
   const [mCampaign, setMCampaign] = useState<MetaCampaign | null>(null);
@@ -100,16 +109,22 @@ export default function CampaignDetailView() {
     setError(null);
     try {
       if (isGoogle) {
-        const [camp, groups, ads, form] = await Promise.all([
+        const [camp, groups, ads, form, locs] = await Promise.all([
           marketingCampaignsApi.getGoogleCampaign(campaignId),
           marketingCampaignsApi.listGoogleAdGroups(campaignId).catch(() => []),
           marketingCampaignsApi.listGoogleAds().catch(() => []),
           marketingCampaignsApi.getGoogleLeadForm(campaignId).catch(() => null),
+          marketingCampaignsApi.listGoogleLocations(campaignId).catch(() => []),
         ]);
         setGCampaign(camp);
         setGAdGroups(groups);
         setGAds(ads);
         setGLeadForm(form);
+        setGLocations(locs);
+        const kwEntries = await Promise.all(
+          groups.map(async (g) => [g.id, await marketingCampaignsApi.listGoogleKeywords(g.id).catch(() => [])] as const)
+        );
+        setGKeywordsByGroup(Object.fromEntries(kwEntries));
       } else {
         const [detail, forms] = await Promise.all([
           marketingCampaignsApi.getMetaCampaignDetail(campaignId),
@@ -305,7 +320,7 @@ export default function CampaignDetailView() {
         ]}
       />
 
-      {isGoogle && gLeadForm && (
+      {isGoogle && gLeadForm && (gLeadForm.googleAssetId || gLeadForm.formId) && (
         <Box sx={{ mb: 3 }}>
           <SectionCard
             title="Linked Google Lead Form"
@@ -316,11 +331,90 @@ export default function CampaignDetailView() {
             }
           >
             <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-              <Chip label={`Form ID: ${gLeadForm.formId}`} size="small" sx={{ fontFamily: 'monospace' }} />
-              <StatusChip label={`${gLeadForm.status} (${gLeadForm.healthStatus || 'WAITING'})`} tone="info" />
+              {(gLeadForm.headline || gLeadForm.businessName) && (
+                <Typography variant="body2" fontWeight={600}>
+                  {gLeadForm.headline || gLeadForm.businessName}
+                </Typography>
+              )}
+              <Chip label={`Form ID: ${gLeadForm.googleAssetId || gLeadForm.formId}`} size="small" sx={{ fontFamily: 'monospace' }} />
+              <StatusChip label={`${gLeadForm.status} (${gLeadForm.webhookHealth || gLeadForm.healthStatus || 'WAITING'})`} tone="info" />
               <Typography variant="caption" color="text.secondary">
                 {gLeadForm.googleResourceName}
               </Typography>
+            </Stack>
+          </SectionCard>
+        </Box>
+      )}
+
+      {isGoogle && (
+        <Box sx={{ mb: 3 }}>
+          <SectionCard title="GeoLocation Targeting">
+            <Stack spacing={1.5}>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {gLocations.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">
+                    No GeoLocation targets added yet.
+                  </Typography>
+                ) : (
+                  gLocations.map((loc) => (
+                    <Chip
+                      key={loc.id}
+                      label={`${loc.locationName || 'Geo'} (${loc.geoTargetConstantId})`}
+                      size="small"
+                      color="primary"
+                      variant="outlined"
+                      onDelete={async () => {
+                        await marketingCampaignsApi.removeGoogleLocation(campaignId, loc.id);
+                        setGLocations((prev) => prev.filter((x) => x.id !== loc.id));
+                        setToast('Location target removed');
+                      }}
+                    />
+                  ))
+                )}
+              </Stack>
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                <TextField
+                  size="small"
+                  type="number"
+                  label="Geo Target Constant ID"
+                  placeholder="e.g., 2356 (India), 1007788 (Chennai)"
+                  value={newGeoId}
+                  onChange={(e) => setNewGeoId(e.target.value)}
+                  sx={{ width: 260 }}
+                />
+                <TextField
+                  size="small"
+                  label="Location Name (optional)"
+                  placeholder="e.g., Chennai"
+                  value={newGeoName}
+                  onChange={(e) => setNewGeoName(e.target.value)}
+                  sx={{ width: 200 }}
+                />
+                <Button
+                  size="small"
+                  variant="contained"
+                  disabled={!newGeoId.trim()}
+                  onClick={async () => {
+                    try {
+                      const added = await marketingCampaignsApi.addGoogleLocations(campaignId, [
+                        {
+                          geoTargetConstantId: Number(newGeoId),
+                          locationName: newGeoName.trim() || undefined,
+                          negative: false,
+                        },
+                      ]);
+                      setGLocations((prev) => [...prev, ...added]);
+                      setNewGeoId('');
+                      setNewGeoName('');
+                      setToast('GeoLocation target added');
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : 'Failed to add location');
+                    }
+                  }}
+                >
+                  <Plus size={14} style={{ marginRight: 4 }} /> Add Location
+                </Button>
+              </Stack>
             </Stack>
           </SectionCard>
         </Box>
@@ -358,17 +452,52 @@ export default function CampaignDetailView() {
                         tone={group.status === 'ENABLED' || group.status === 'ACTIVE' ? 'success' : 'warning'}
                       />
                     </Stack>
-                    <Button
-                      size="small"
-                      variant="contained"
-                      onClick={() => {
-                        setAdDialogParentId(group.id);
-                        setImageSelection({});
-                      }}
-                    >
-                      <Plus size={14} style={{ marginRight: 4 }} /> Add Ad
-                    </Button>
+                    <Stack direction="row" spacing={1}>
+                      {isGoogle && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => {
+                            setNewKeywordsText('');
+                            setKwDialogGroupId(group.id);
+                          }}
+                        >
+                          <Plus size={14} style={{ marginRight: 4 }} /> Keywords
+                        </Button>
+                      )}
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => {
+                          setAdDialogParentId(group.id);
+                          setImageSelection({});
+                        }}
+                      >
+                        <Plus size={14} style={{ marginRight: 4 }} /> Add Ad
+                      </Button>
+                    </Stack>
                   </Stack>
+
+                  {isGoogle && (gKeywordsByGroup[group.id]?.length ?? 0) > 0 && (
+                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1.25 }}>
+                      {gKeywordsByGroup[group.id].map((kw) => (
+                        <Chip
+                          key={kw.id}
+                          label={`${kw.text} [${kw.matchType}]`}
+                          size="small"
+                          variant="outlined"
+                          onDelete={async () => {
+                            await marketingCampaignsApi.removeGoogleKeyword(group.id, kw.id);
+                            setGKeywordsByGroup((prev) => ({
+                              ...prev,
+                              [group.id]: (prev[group.id] || []).filter((x) => x.id !== kw.id),
+                            }));
+                            setToast('Keyword removed');
+                          }}
+                        />
+                      ))}
+                    </Stack>
+                  )}
 
                   <Divider sx={{ my: 1.5 }} />
 
@@ -587,6 +716,67 @@ export default function CampaignDetailView() {
         </DialogActions>
       </Dialog>
 
+      {/* Add Keywords Dialog */}
+      <Dialog open={!!kwDialogGroupId} onClose={() => setKwDialogGroupId(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Add Keywords to Ad Group</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              size="small"
+              multiline
+              rows={2}
+              label="Keywords (comma-separated) *"
+              placeholder="e.g., knee replacement, robotic knee surgery"
+              value={newKeywordsText}
+              onChange={(e) => setNewKeywordsText(e.target.value)}
+            />
+            <FormControl size="small" fullWidth>
+              <InputLabel>Match Type</InputLabel>
+              <Select
+                label="Match Type"
+                value={newKeywordMatchType}
+                onChange={(e) => setNewKeywordMatchType(e.target.value as 'BROAD' | 'PHRASE' | 'EXACT')}
+              >
+                <MenuItem value="BROAD">BROAD</MenuItem>
+                <MenuItem value="PHRASE">PHRASE</MenuItem>
+                <MenuItem value="EXACT">EXACT</MenuItem>
+              </Select>
+            </FormControl>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outlined" onClick={() => setKwDialogGroupId(null)}>Cancel</Button>
+          <Button
+            variant="contained"
+            disabled={!newKeywordsText.trim() || saving}
+            onClick={async () => {
+              if (!kwDialogGroupId) return;
+              setSaving(true);
+              try {
+                const payload = newKeywordsText
+                  .split(',')
+                  .map((k) => k.trim())
+                  .filter(Boolean)
+                  .map((text) => ({ text, matchType: newKeywordMatchType, negative: false }));
+                const added = await marketingCampaignsApi.addGoogleKeywords(kwDialogGroupId, payload);
+                setGKeywordsByGroup((prev) => ({
+                  ...prev,
+                  [kwDialogGroupId]: [...(prev[kwDialogGroupId] || []), ...added],
+                }));
+                setKwDialogGroupId(null);
+                setToast('Keywords added');
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'Failed to add keywords');
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? 'Adding...' : 'Add Keywords'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       {/* Google Lead Form Preview Dialog */}
       <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Google Lead Form Preview</DialogTitle>
@@ -594,8 +784,16 @@ export default function CampaignDetailView() {
           {gLeadForm && (
             <LeadFormPreview
               provider="GOOGLE"
-              formName={`Form #${gLeadForm.formId}`}
-              headline={campaignTitle}
+              formName={gLeadForm.headline || gLeadForm.businessName || `Form #${gLeadForm.googleAssetId || gLeadForm.formId}`}
+              businessName={gLeadForm.businessName || undefined}
+              headline={gLeadForm.headline || gLeadForm.businessName || `Form #${gLeadForm.googleAssetId || gLeadForm.formId}`}
+              description={gLeadForm.description || undefined}
+              ctaLabel={gLeadForm.callToAction ? gLeadForm.callToAction.replace(/_/g, ' ') : undefined}
+              privacyPolicyUrl={gLeadForm.privacyPolicyUrl || undefined}
+              questions={[
+                ...(gLeadForm.fields || []).map((f) => ({ type: f })),
+                ...(gLeadForm.customQuestions || []).map((q) => ({ type: 'CUSTOM', label: q })),
+              ]}
             />
           )}
         </DialogContent>

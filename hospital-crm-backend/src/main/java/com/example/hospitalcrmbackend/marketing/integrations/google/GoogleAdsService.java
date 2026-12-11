@@ -867,6 +867,71 @@ public class GoogleAdsService {
         });
     }
 
+    public List<FetchedLeadForm> fetchLeadForms(UUID organizationId, String customerId) {
+        String normalizedId = normalizeCustomerId(customerId);
+        return execute(organizationId, client -> {
+            try (GoogleAdsServiceClient adsService = client.getLatestVersion().createGoogleAdsServiceClient()) {
+                String query = """
+                        SELECT
+                          asset.resource_name,
+                          asset.id,
+                          asset.lead_form_asset.business_name,
+                          asset.lead_form_asset.headline,
+                          asset.lead_form_asset.description,
+                          asset.lead_form_asset.call_to_action_type,
+                          asset.lead_form_asset.call_to_action_description,
+                          asset.lead_form_asset.privacy_policy_url,
+                          asset.lead_form_asset.fields,
+                          asset.lead_form_asset.custom_question_fields
+                        FROM asset
+                        WHERE asset.type = 'LEAD_FORM'
+                        """;
+                SearchGoogleAdsRequest request = SearchGoogleAdsRequest.newBuilder()
+                        .setCustomerId(normalizedId)
+                        .setQuery(query)
+                        .build();
+                List<FetchedLeadForm> result = new ArrayList<>();
+                for (GoogleAdsRow row : adsService.search(request).iterateAll()) {
+                    Asset asset = row.getAsset();
+                    LeadFormAsset lf = asset.getLeadFormAsset();
+                    List<String> fields = lf.getFieldsList().stream()
+                            .map(f -> f.getInputType().name())
+                            .toList();
+                    List<String> customQuestions = lf.getCustomQuestionFieldsList().stream()
+                            .map(LeadFormCustomQuestionField::getCustomQuestionText)
+                            .filter(StringUtils::hasText)
+                            .toList();
+                    result.add(new FetchedLeadForm(
+                            asset.getResourceName(),
+                            String.valueOf(asset.getId()),
+                            lf.getBusinessName(),
+                            lf.getHeadline(),
+                            lf.getDescription(),
+                            lf.getCallToActionType().name(),
+                            lf.getCallToActionDescription(),
+                            lf.getPrivacyPolicyUrl(),
+                            fields,
+                            customQuestions
+                    ));
+                }
+                return result;
+            }
+        });
+    }
+
+    public record FetchedLeadForm(
+            String resourceName,
+            String assetId,
+            String businessName,
+            String headline,
+            String description,
+            String callToAction,
+            String callToActionDescription,
+            String privacyPolicyUrl,
+            List<String> fields,
+            List<String> customQuestions
+    ) { }
+
     public record CampaignMetric(String campaignId,String campaignName,LocalDate date,String status,
                                  long impressions,long clicks,long costMicros,double conversions,
                                  double ctr,double averageCpcMicros) { }

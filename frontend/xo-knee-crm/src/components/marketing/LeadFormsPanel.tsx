@@ -37,9 +37,35 @@ import { LeadFormPreview, LeadFormPreviewProps } from './LeadFormPreview';
 
 const META_QUESTION_PRESETS = [
   { type: 'FULL_NAME', label: 'Full Name' },
-  { type: 'PHONE', label: 'Phone Number' },
+  { type: 'PHONE_NUMBER', label: 'Phone Number' },
   { type: 'EMAIL', label: 'Email Address' },
 ];
+
+const COMMON_FIELDS: { value: string; label: string; required?: boolean }[] = [
+  { value: 'FULL_NAME', label: 'Full Name' },
+  { value: 'FIRST_NAME', label: 'First Name' },
+  { value: 'LAST_NAME', label: 'Last Name' },
+  { value: 'PHONE_NUMBER', label: 'Phone Number', required: true },
+  { value: 'EMAIL', label: 'Email Address' },
+  { value: 'CITY', label: 'City' },
+  { value: 'POSTAL_CODE', label: 'Postal Code' },
+  { value: 'STREET_ADDRESS', label: 'Street Address' },
+  { value: 'COUNTRY', label: 'Country' },
+];
+
+const PROVIDER_EXTRA_FIELDS: Record<'GOOGLE' | 'META', { value: string; label: string }[]> = {
+  GOOGLE: [{ value: 'REGION', label: 'State / Region' }],
+  META: [{ value: 'STATE', label: 'State' }],
+};
+
+const DEFAULT_SELECTED_FIELDS = ['FULL_NAME', 'PHONE_NUMBER', 'EMAIL'];
+
+function buildPreviewQuestions(fields: string[], customQuestions: string[]): { type: string; label?: string }[] {
+  const fieldLabels = new Map([...COMMON_FIELDS, ...PROVIDER_EXTRA_FIELDS.GOOGLE, ...PROVIDER_EXTRA_FIELDS.META].map((f) => [f.value, f.label]));
+  const standard = fields.map((f) => ({ type: f, label: fieldLabels.get(f) }));
+  const custom = customQuestions.map((q) => ({ type: 'CUSTOM', label: q }));
+  return [...standard, ...custom];
+}
 
 export const LeadFormsPanel: React.FC = () => {
   const [googleForms, setGoogleForms] = useState<GoogleLeadFormResponse[]>([]);
@@ -47,6 +73,7 @@ export const LeadFormsPanel: React.FC = () => {
   const [googleCampaigns, setGoogleCampaigns] = useState<GoogleCampaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncingMeta, setSyncingMeta] = useState(false);
+  const [syncingGoogle, setSyncingGoogle] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -66,6 +93,11 @@ export const LeadFormsPanel: React.FC = () => {
   const [gDescription, setGDescription] = useState('');
   const [gPrivacyUrl, setGPrivacyUrl] = useState('https://example.com/privacy');
   const [gCtaType, setGCtaType] = useState('LEARN_MORE');
+
+  // Shared field & custom question builder state
+  const [selectedFields, setSelectedFields] = useState<string[]>(DEFAULT_SELECTED_FIELDS);
+  const [customQuestions, setCustomQuestions] = useState<string[]>([]);
+  const [newQuestion, setNewQuestion] = useState('');
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -113,6 +145,41 @@ export const LeadFormsPanel: React.FC = () => {
     }
   };
 
+  const handleSyncGoogle = async () => {
+    setSyncingGoogle(true);
+    setError(null);
+    try {
+      const synced = await marketingCampaignsApi.syncGoogleLeadForms();
+      setGoogleForms(synced);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to sync Google lead forms');
+    } finally {
+      setSyncingGoogle(false);
+    }
+  };
+
+  const openCreateDialog = (provider: 'GOOGLE' | 'META') => {
+    setSelectedFields(DEFAULT_SELECTED_FIELDS);
+    setCustomQuestions([]);
+    setNewQuestion('');
+    setError(null);
+    setCreateProvider(provider);
+  };
+
+  const toggleField = (fieldValue: string) => {
+    if (fieldValue === 'PHONE_NUMBER') return; // Required by both Google and Meta CRM sync
+    setSelectedFields((prev) =>
+      prev.includes(fieldValue) ? prev.filter((f) => f !== fieldValue) : [...prev, fieldValue]
+    );
+  };
+
+  const handleAddCustomQuestion = () => {
+    const trimmed = newQuestion.trim();
+    if (!trimmed || customQuestions.length >= 5 || trimmed.length > 100) return;
+    setCustomQuestions((prev) => [...prev, trimmed]);
+    setNewQuestion('');
+  };
+
   const handleCreateSubmit = async () => {
     setSaving(true);
     setError(null);
@@ -122,7 +189,8 @@ export const LeadFormsPanel: React.FC = () => {
           name: metaName.trim(),
           privacyPolicyUrl: metaPrivacyUrl.trim(),
           followUpActionUrl: metaFollowUpUrl.trim() || undefined,
-          questions: META_QUESTION_PRESETS.map((q) => ({ type: q.type })),
+          fields: selectedFields,
+          customQuestions: customQuestions.length > 0 ? customQuestions : undefined,
         });
         setMetaName('');
       } else if (createProvider === 'GOOGLE') {
@@ -130,8 +198,12 @@ export const LeadFormsPanel: React.FC = () => {
           businessName: gBusinessName.trim(),
           headline: gHeadline.trim(),
           description: gDescription.trim(),
+          callToAction: gCtaType,
+          callToActionDescription: 'Get in touch with us',
           privacyPolicyUrl: gPrivacyUrl.trim(),
-          callToActionType: gCtaType,
+          fields: selectedFields,
+          customQuestions: customQuestions.length > 0 ? customQuestions : undefined,
+          googleKey: crypto.randomUUID().replace(/-/g, ''),
         });
         setGBusinessName('');
         setGHeadline('');
@@ -182,7 +254,7 @@ export const LeadFormsPanel: React.FC = () => {
               size="small"
               variant="contained"
               startIcon={<AddIcon />}
-              onClick={() => setCreateProvider('META')}
+              onClick={() => openCreateDialog('META')}
             >
               Create Meta Form
             </Button>
@@ -255,15 +327,26 @@ export const LeadFormsPanel: React.FC = () => {
       <SectionCard
         title="Google Ads Lead Forms"
         action={
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setCreateProvider('GOOGLE')}
-            disabled={googleCampaigns.length === 0}
-          >
-            Create Google Form
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<SyncIcon />}
+              onClick={handleSyncGoogle}
+              disabled={syncingGoogle}
+            >
+              {syncingGoogle ? 'Syncing...' : 'Sync from Google'}
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => openCreateDialog('GOOGLE')}
+              disabled={googleCampaigns.length === 0}
+            >
+              Create Google Form
+            </Button>
+          </Stack>
         }
       >
         {loading ? (
@@ -279,6 +362,7 @@ export const LeadFormsPanel: React.FC = () => {
           <Table size="small">
             <TableHead>
               <TableRow>
+                <TableCell>Form Name</TableCell>
                 <TableCell>Form ID</TableCell>
                 <TableCell>Google Resource</TableCell>
                 <TableCell>Status / Health</TableCell>
@@ -286,50 +370,68 @@ export const LeadFormsPanel: React.FC = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {googleForms.map((f) => (
-                <TableRow key={f.formId} hover>
-                  <TableCell>
-                    <Stack direction="row" spacing={0.5} alignItems="center">
-                      <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 600 }}>
-                        {f.formId}
+              {googleForms.map((f) => {
+                const formId = f.googleAssetId || f.formId || f.campaignId;
+                const displayName = f.headline || f.businessName || `Google Form #${formId}`;
+                const health = f.webhookHealth || f.healthStatus || 'WAITING';
+                return (
+                  <TableRow key={formId} hover>
+                    <TableCell>
+                      <Typography variant="body2" fontWeight={600}>
+                        {displayName}
                       </Typography>
-                      <Tooltip title={copiedId === f.formId ? 'Copied!' : 'Copy Form ID'}>
-                        <IconButton size="small" onClick={() => handleCopy(f.formId)}>
-                          <ContentCopyIcon fontSize="inherit" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="caption" color="text.secondary">
-                      {f.googleResourceName}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Chip
-                      label={`${f.status} (${f.healthStatus || 'WAITING'})`}
-                      size="small"
-                      color={f.healthStatus === 'ERROR' ? 'error' : 'primary'}
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell align="right">
-                    <Button
-                      size="small"
-                      startIcon={<VisibilityOutlinedIcon />}
-                      onClick={() =>
-                        setPreviewProps({
-                          provider: 'GOOGLE',
-                          formName: `Google Form #${f.formId}`,
-                          headline: 'Request Appointment Callback',
-                        })
-                      }
-                    >
-                      Preview
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 600 }}>
+                          {formId}
+                        </Typography>
+                        <Tooltip title={copiedId === formId ? 'Copied!' : 'Copy Form ID'}>
+                          <IconButton size="small" onClick={() => handleCopy(formId)}>
+                            <ContentCopyIcon fontSize="inherit" />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="caption" color="text.secondary">
+                        {f.googleResourceName}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        label={`${f.status} (${health})`}
+                        size="small"
+                        color={health === 'ERROR' ? 'error' : 'primary'}
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      <Button
+                        size="small"
+                        startIcon={<VisibilityOutlinedIcon />}
+                        onClick={() =>
+                          setPreviewProps({
+                            provider: 'GOOGLE',
+                            formName: displayName,
+                            businessName: f.businessName || 'Hospital CRM Clinic',
+                            headline: f.headline || displayName,
+                            description: f.description || undefined,
+                            ctaLabel: f.callToAction ? f.callToAction.replace(/_/g, ' ') : undefined,
+                            privacyPolicyUrl: f.privacyPolicyUrl || undefined,
+                            questions: buildPreviewQuestions(
+                              f.fields && f.fields.length > 0 ? f.fields : DEFAULT_SELECTED_FIELDS,
+                              f.customQuestions || []
+                            ),
+                          })
+                        }
+                      >
+                        Preview
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}
@@ -376,9 +478,6 @@ export const LeadFormsPanel: React.FC = () => {
                       value={metaFollowUpUrl}
                       onChange={(e) => setMetaFollowUpUrl(e.target.value)}
                     />
-                    <Alert severity="info">
-                      Includes default fields: Full Name, Phone Number, and Email Address.
-                    </Alert>
                   </>
                 ) : (
                   <>
@@ -435,6 +534,71 @@ export const LeadFormsPanel: React.FC = () => {
                     </TextField>
                   </>
                 )}
+
+                {/* Form Fields & Custom Questions Builder */}
+                <Box>
+                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+                    Form Fields (Phone Number is required for CRM sync)
+                  </Typography>
+                  <Stack direction="row" flexWrap="wrap" gap={0.75}>
+                    {[...COMMON_FIELDS, ...(createProvider ? PROVIDER_EXTRA_FIELDS[createProvider] : [])].map((field) => {
+                      const active = selectedFields.includes(field.value);
+                      return (
+                        <Chip
+                          key={field.value}
+                          label={field.required ? `${field.label} *` : field.label}
+                          size="small"
+                          color={active ? 'primary' : 'default'}
+                          variant={active ? 'filled' : 'outlined'}
+                          onClick={() => toggleField(field.value)}
+                        />
+                      );
+                    })}
+                  </Stack>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+                    Custom Questions ({customQuestions.length}/5, max 100 chars each)
+                  </Typography>
+                  <Stack direction="row" spacing={1}>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      placeholder="e.g., Preferred appointment time?"
+                      value={newQuestion}
+                      onChange={(e) => setNewQuestion(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddCustomQuestion();
+                        }
+                      }}
+                      inputProps={{ maxLength: 100 }}
+                      disabled={customQuestions.length >= 5}
+                    />
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={handleAddCustomQuestion}
+                      disabled={!newQuestion.trim() || customQuestions.length >= 5}
+                    >
+                      Add
+                    </Button>
+                  </Stack>
+                  {customQuestions.length > 0 && (
+                    <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mt: 1 }}>
+                      {customQuestions.map((q, idx) => (
+                        <Chip
+                          key={`${q}-${idx}`}
+                          label={q}
+                          size="small"
+                          onDelete={() => setCustomQuestions((prev) => prev.filter((_, i) => i !== idx))}
+                        />
+                      ))}
+                    </Stack>
+                  )}
+                </Box>
               </Stack>
             </Grid>
             <Grid item xs={12} md={6}>
@@ -450,6 +614,7 @@ export const LeadFormsPanel: React.FC = () => {
                 }
                 privacyPolicyUrl={createProvider === 'META' ? metaPrivacyUrl : gPrivacyUrl}
                 ctaLabel={createProvider === 'GOOGLE' ? gCtaType.replace(/_/g, ' ') : 'Submit'}
+                questions={buildPreviewQuestions(selectedFields, customQuestions)}
               />
             </Grid>
           </Grid>

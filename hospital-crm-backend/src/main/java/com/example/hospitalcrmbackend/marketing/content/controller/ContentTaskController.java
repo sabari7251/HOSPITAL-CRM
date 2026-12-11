@@ -35,8 +35,11 @@ public class ContentTaskController {
             @RequestParam(required = false) UUID assignedToUserId,
             @RequestParam(required = false) String status
     ) {
+        UUID effectiveAssignee = organizationContext.hasRole("ROLE_CONTENT_MANAGER")
+                ? organizationContext.requireUserUuid()
+                : assignedToUserId;
         return ResponseEntity.ok(contentTaskService.list(
-                organizationContext.requireOrganizationId(), assignedToUserId, status));
+                organizationContext.requireOrganizationId(), effectiveAssignee, status));
     }
 
     @PostMapping

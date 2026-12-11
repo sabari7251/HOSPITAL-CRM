@@ -3,23 +3,19 @@ import {
   Alert,
   Box,
   CircularProgress,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Snackbar,
   Typography,
   useTheme,
 } from '@mui/material';
 import { Button } from '@xo-knee/shared';
 import { Bell, CheckCircle2, ClipboardList, Play, Send } from 'lucide-react';
-import { adminApi, type UserResponse } from '../api/adminApi';
 import {
   contentTasksApi,
   type ContentTaskResponse,
   type ContentTaskStatus,
 } from '../api/contentTasksApi';
 import { EmptyState, KpiHeader, SectionCard, StatusChip, crmTokens, type Tone } from '../components/crm';
+import { useCrmAuth } from '../context/CrmAuthContext';
 
 function taskStatusTone(status: ContentTaskStatus): Tone {
   switch (status) {
@@ -39,10 +35,9 @@ function taskStatusTone(status: ContentTaskStatus): Tone {
 export default function ContentManagerTasks() {
   const theme = useTheme();
   const t = crmTokens(theme);
+  const { user } = useCrmAuth();
 
   const [tasks, setTasks] = useState<ContentTaskResponse[]>([]);
-  const [contentManagers, setContentManagers] = useState<UserResponse[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState<string>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -50,30 +45,20 @@ export default function ContentManagerTasks() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [taskList, cmUsers] = await Promise.all([
-        contentTasksApi.list(),
-        adminApi.listUsers('CONTENT_MANAGER').catch(() => []),
-      ]);
+      const taskList = await contentTasksApi.list(user?.id ? { assignedToUserId: user.id } : undefined);
       setTasks(taskList);
-      setContentManagers(cmUsers);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load assigned tasks');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const visibleTasks = useMemo(
-    () =>
-      selectedUserId === 'ALL'
-        ? tasks
-        : tasks.filter((task) => task.assignedToUserId === selectedUserId),
-    [tasks, selectedUserId]
-  );
+  const visibleTasks = tasks;
 
   const newNotificationsCount = useMemo(
     () => visibleTasks.filter((task) => task.status === 'ASSIGNED' || task.status === 'CHANGES_REQUESTED').length,
@@ -124,26 +109,7 @@ export default function ContentManagerTasks() {
         </Alert>
       )}
 
-      <SectionCard
-        title="My Assigned Content & Campaign Tasks"
-        action={
-          <FormControl size="small" sx={{ minWidth: 220 }}>
-            <InputLabel>Content Manager</InputLabel>
-            <Select
-              label="Content Manager"
-              value={selectedUserId}
-              onChange={(e) => setSelectedUserId(e.target.value)}
-            >
-              <MenuItem value="ALL">All Content Managers</MenuItem>
-              {contentManagers.map((u) => (
-                <MenuItem key={u.id} value={u.id}>
-                  {u.fullName}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        }
-      >
+      <SectionCard title="My Assigned Content & Campaign Tasks">
         {visibleTasks.length === 0 ? (
           <EmptyState
             title="No tasks assigned"

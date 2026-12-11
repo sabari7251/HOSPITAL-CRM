@@ -31,8 +31,10 @@ import com.example.hospitalcrmbackend.marketing.auth.entity.MarketingOAuthIntegr
 import com.example.hospitalcrmbackend.marketing.auth.entity.MarketingProvider;
 import com.example.hospitalcrmbackend.marketing.auth.repository.MarketingOAuthIntegrationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -55,6 +57,8 @@ public class AdminService {
     private final AdEngineConfigRepository adEngineConfigRepository;
     private final IntegrationFailureQueryRepository failureQueryRepository;
     private final MarketingOAuthIntegrationRepository oauthIntegrationRepository;
+    private final RoleProfileProvisioningService profileProvisioningService;
+    private final PasswordEncoder passwordEncoder;
 
     // ── Pure helpers ──────────────────────────────────────────────────────────
 
@@ -235,11 +239,15 @@ public class AdminService {
                 .fullName(request.fullName().trim())
                 .email(email)
                 .phone(request.phone() != null ? request.phone().trim() : null)
+                .passwordHash(StringUtils.hasText(request.password()) ? passwordEncoder.encode(request.password()) : null)
                 .department(request.department())
                 .role(role)
                 .status(request.status() != null ? request.status() : UserStatus.ACTIVE)
                 .build();
-        return toUserResponse(userRepository.save(user));
+        CrmUser saved = userRepository.save(user);
+        profileProvisioningService.ensureProfileForUser(
+                saved, request.shiftWindow(), request.primaryChannel(), request.specialization(), request.departmentScope());
+        return toUserResponse(saved);
     }
 
     @Transactional
@@ -261,7 +269,13 @@ public class AdminService {
         if (request.status() != null) {
             user.setStatus(request.status());
         }
-        return toUserResponse(userRepository.save(user));
+        if (StringUtils.hasText(request.password())) {
+            user.setPasswordHash(passwordEncoder.encode(request.password()));
+        }
+        CrmUser saved = userRepository.save(user);
+        profileProvisioningService.ensureProfileForUser(
+                saved, request.shiftWindow(), request.primaryChannel(), request.specialization(), request.departmentScope());
+        return toUserResponse(saved);
     }
 
     @Transactional

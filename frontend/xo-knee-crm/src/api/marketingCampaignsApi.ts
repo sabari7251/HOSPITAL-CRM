@@ -1,4 +1,5 @@
-import { HOSPITAL_API_V1, DEFAULT_ORG_ID, hospitalRequest, type PageResponse } from './hospitalClient';
+import { HOSPITAL_API_V1, hospitalRequest, type PageResponse } from './hospitalClient';
+import { authStorage } from './authSession';
 
 const ROOT_BASE = HOSPITAL_API_V1.replace(/\/api\/v1$/, '');
 
@@ -11,7 +12,7 @@ async function metaRequest<T>(
     method,
     headers: {
       'Content-Type': 'application/json',
-      'X-Organization-Id': DEFAULT_ORG_ID,
+      ...authStorage.getAuthHeaders(),
     },
     credentials: 'include',
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -35,7 +36,7 @@ async function multipartUpload<T>(url: string, file: File): Promise<T> {
   formData.append('file', file);
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'X-Organization-Id': DEFAULT_ORG_ID },
+    headers: authStorage.getAuthHeaders(),
     credentials: 'include',
     body: formData,
   });
@@ -65,12 +66,22 @@ export interface MetaImageUploadResponse {
 
 export interface GoogleLeadFormResponse {
   campaignId: string;
-  formId: string;
+  googleAssetId: string;
+  formId?: string;
   googleResourceName: string;
   status: string;
+  webhookHealth?: string;
   healthStatus?: string;
   webhookUrl?: string;
   createdAt?: string;
+  businessName?: string;
+  headline?: string;
+  description?: string;
+  callToAction?: string;
+  callToActionDescription?: string;
+  privacyPolicyUrl?: string;
+  fields?: string[];
+  customQuestions?: string[];
 }
 
 export interface MetaLeadForm {
@@ -151,6 +162,23 @@ export interface GoogleAdGroup {
   cpcBidMicros?: number | null;
 }
 
+export interface GoogleLocationCriterion {
+  id: string;
+  campaignId: string;
+  geoTargetConstantId: number;
+  locationName?: string | null;
+  negative: boolean;
+}
+
+export interface GoogleKeyword {
+  id: string;
+  adGroupId: string;
+  text: string;
+  matchType: 'BROAD' | 'PHRASE' | 'EXACT';
+  negative: boolean;
+  status?: string;
+}
+
 export interface MetaCampaign {
   id: string;
   campaignName?: string;
@@ -225,6 +253,40 @@ export const marketingCampaignsApi = {
   listGoogleAdGroups: (campaignId?: string): Promise<GoogleAdGroup[]> =>
     hospitalRequest(campaignId ? `/marketing/google/ad-groups?campaignId=${campaignId}` : '/marketing/google/ad-groups'),
 
+  listGoogleLocations: (campaignId: string): Promise<GoogleLocationCriterion[]> =>
+    hospitalRequest(`/marketing/google/targeting/campaigns/${campaignId}/locations`),
+
+  addGoogleLocations: (
+    campaignId: string,
+    locations: { geoTargetConstantId: number; locationName?: string; negative?: boolean }[]
+  ): Promise<GoogleLocationCriterion[]> =>
+    hospitalRequest(`/marketing/google/targeting/campaigns/${campaignId}/locations`, {
+      method: 'POST',
+      body: { locations },
+    }),
+
+  removeGoogleLocation: (campaignId: string, criterionId: string): Promise<void> =>
+    hospitalRequest(`/marketing/google/targeting/campaigns/${campaignId}/locations/${criterionId}`, {
+      method: 'DELETE',
+    }),
+
+  listGoogleKeywords: (adGroupId: string): Promise<GoogleKeyword[]> =>
+    hospitalRequest(`/marketing/google/targeting/ad-groups/${adGroupId}/keywords`),
+
+  addGoogleKeywords: (
+    adGroupId: string,
+    keywords: { text: string; matchType: 'BROAD' | 'PHRASE' | 'EXACT'; cpcBidMicros?: number; negative?: boolean }[]
+  ): Promise<GoogleKeyword[]> =>
+    hospitalRequest(`/marketing/google/targeting/ad-groups/${adGroupId}/keywords`, {
+      method: 'POST',
+      body: { keywords },
+    }),
+
+  removeGoogleKeyword: (adGroupId: string, keywordId: string): Promise<void> =>
+    hospitalRequest(`/marketing/google/targeting/ad-groups/${adGroupId}/keywords/${keywordId}`, {
+      method: 'DELETE',
+    }),
+
   createGoogleResponsiveSearchAd: (
     adGroupId: string,
     data: {
@@ -273,6 +335,9 @@ export const marketingCampaignsApi = {
   listGoogleLeadForms: (): Promise<GoogleLeadFormResponse[]> =>
     hospitalRequest('/marketing/campaigns/google-lead-forms'),
 
+  syncGoogleLeadForms: (): Promise<GoogleLeadFormResponse[]> =>
+    hospitalRequest('/marketing/campaigns/google-lead-forms/sync', { method: 'POST' }),
+
   getGoogleLeadForm: (campaignId: string): Promise<GoogleLeadFormResponse> =>
     hospitalRequest(`/marketing/campaigns/${campaignId}/google-lead-form`),
 
@@ -282,9 +347,12 @@ export const marketingCampaignsApi = {
       businessName: string;
       headline: string;
       description: string;
+      callToAction: string;
+      callToActionDescription: string;
       privacyPolicyUrl: string;
-      callToActionType: string;
-      callToActionDescription?: string;
+      fields: string[];
+      customQuestions?: string[];
+      googleKey: string;
     }
   ): Promise<GoogleLeadFormResponse> =>
     hospitalRequest(`/marketing/campaigns/${campaignId}/google-lead-form`, {
@@ -340,7 +408,8 @@ export const marketingCampaignsApi = {
 
   createMetaLeadForm: (data: {
     name: string;
-    questions: { type: string; key?: string; label?: string }[];
+    fields: string[];
+    customQuestions?: string[];
     privacyPolicyUrl: string;
     followUpActionUrl?: string;
   }): Promise<MetaLeadForm> =>

@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useCrmAuth } from '../context/CrmAuthContext';
 import { adminApi, type UserResponse } from '../api/adminApi';
 import { leadsApi, type Lead, type LeadRequest, type LeadStageHistory, type LeadStatus } from '../api/leadsApi';
 import {
@@ -98,6 +99,8 @@ const Leads: React.FC = () => {
   const navigate = useNavigate();
   const theme = useTheme();
   const t = crmTokens(theme);
+  const { user } = useCrmAuth();
+  const isServiceDesk = user?.department === 'SERVICE_DESK';
 
   const [leads, setLeads] = useState<Lead[]>([]);
   const [total, setTotal] = useState(0);
@@ -149,7 +152,7 @@ const Leads: React.FC = () => {
           status: tab === 'ALL' ? undefined : (tab as LeadStatus),
           query: search.trim() || undefined,
         }),
-        adminApi.listUsers('SERVICE_DESK').catch(() => []),
+        isServiceDesk ? Promise.resolve([]) : adminApi.listUsers('SERVICE_DESK').catch(() => []),
       ]);
       setLeads(res.content || []);
       setTotal(res.totalElements ?? (res.content?.length || 0));
@@ -324,24 +327,29 @@ const Leads: React.FC = () => {
     {
       key: 'assigned',
       header: 'Service Desk',
-      render: (l) => (
-        <TextField
-          select
-          size="small"
-          value={l.assignedToUserId || ''}
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => handleAssign(l.id, e.target.value)}
-          sx={{ minWidth: 150 }}
-          SelectProps={{ displayEmpty: true }}
-        >
-          <MenuItem value="">Unassigned</MenuItem>
-          {serviceDeskUsers.map((u) => (
-            <MenuItem key={u.id} value={u.id}>
-              {u.fullName}
-            </MenuItem>
-          ))}
-        </TextField>
-      ),
+      render: (l) =>
+        isServiceDesk ? (
+          <Typography variant="body2" noWrap>
+            {l.assignedToUserName || 'Assigned'}
+          </Typography>
+        ) : (
+          <TextField
+            select
+            size="small"
+            value={l.assignedToUserId || ''}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => handleAssign(l.id, e.target.value)}
+            sx={{ minWidth: 150 }}
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value="">Unassigned</MenuItem>
+            {serviceDeskUsers.map((u) => (
+              <MenuItem key={u.id} value={u.id}>
+                {u.fullName}
+              </MenuItem>
+            ))}
+          </TextField>
+        ),
     },
     {
       key: 'actions',
@@ -403,17 +411,21 @@ const Leads: React.FC = () => {
         columns={columns}
         getRowId={(l) => l.id}
         loading={loading}
-        selectable
-        bulkActions={[
-          {
-            label: 'Assign to Service Desk',
-            icon: <UserCheck size={15} />,
-            onClick: (selectedRows) => {
-              setBulkAssignIds(selectedRows.map((r) => r.id));
-              setBulkAssignOpen(true);
-            },
-          },
-        ]}
+        selectable={!isServiceDesk}
+        bulkActions={
+          isServiceDesk
+            ? undefined
+            : [
+                {
+                  label: 'Assign to Service Desk',
+                  icon: <UserCheck size={15} />,
+                  onClick: (selectedRows) => {
+                    setBulkAssignIds(selectedRows.map((r) => r.id));
+                    setBulkAssignOpen(true);
+                  },
+                },
+              ]
+        }
         pagination={{
           page,
           rowsPerPage,

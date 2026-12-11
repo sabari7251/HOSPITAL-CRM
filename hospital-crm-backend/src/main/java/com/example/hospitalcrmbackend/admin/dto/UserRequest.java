@@ -15,5 +15,10 @@ public record UserRequest(
         @Size(max = 32) String phone,
         @NotNull DepartmentType department,
         UUID roleId,
-        UserStatus status
+        UserStatus status,
+        @Size(min = 6, max = 128) String password,
+        String shiftWindow,
+        String primaryChannel,
+        String specialization,
+        String departmentScope
 ) {}

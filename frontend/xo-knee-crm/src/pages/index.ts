@@ -27,6 +27,7 @@ export { default as Tasks } from './Tasks';
 export { default as Campaigns } from './Campaigns';
 export { default as CampaignDetail } from './CampaignDetail';
 export { default as Reports } from './Reports';
+export { default as Services } from './Services';
 export { default as DealsBoard } from './DealsBoard';
 export { default as DealDetail } from './DealDetail';
 export { default as Contacts } from './Contacts';

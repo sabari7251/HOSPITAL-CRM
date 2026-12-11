@@ -34,6 +34,9 @@ public class LeadServiceItem {
     @Column(name = "lead_id", nullable = false)
     private UUID leadId;
 
+    @Column(name = "service_id", length = 100)
+    private String serviceId;
+
     @Column(name = "service_name", nullable = false, length = 150)
     private String serviceName;
 

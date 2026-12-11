@@ -32,6 +32,7 @@ const nav: ModuleNav = {
     { label: 'Campaigns', path: 'campaigns', icon: 'Megaphone' },
     { label: 'Ad Metrics', path: 'marketing/metrics', icon: 'TrendingUp' },
     { label: 'Appointments', path: 'appointments', icon: 'CalendarDays' },
+    { label: 'Services', path: 'services', icon: 'Stethoscope' },
     { label: 'Reports', path: 'reports', icon: 'BarChart3' },
     { label: 'Manager Workflow', path: 'manager-workflow', icon: 'Briefcase' },
     { label: 'Content Tasks', path: 'content-tasks', icon: 'ClipboardList' },

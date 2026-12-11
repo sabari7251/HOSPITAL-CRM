@@ -38,7 +38,7 @@ import {
   type Tone,
 } from '../components/crm';
 
-const LIFECYCLE_STAGES: LifecycleStage[] = ['LEAD', 'QUALIFIED', 'PATIENT', 'INACTIVE'];
+const LIFECYCLE_STAGES: LifecycleStage[] = ['PATIENT', 'INACTIVE'];
 
 const LIFECYCLE_TONE: Record<LifecycleStage, Tone> = {
   LEAD: 'info',

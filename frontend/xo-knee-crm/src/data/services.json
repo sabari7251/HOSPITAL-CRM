@@ -1,0 +1,74 @@
+[
+  {
+    "id": "svc-knee-consult",
+    "name": "Orthopedic Knee Consultation",
+    "category": "Consultation",
+    "department": "Orthopedics",
+    "price": 1200,
+    "duration": "30 mins",
+    "description": "Comprehensive evaluation of knee pain, ligament stability, and joint mobility with an orthopedic specialist."
+  },
+  {
+    "id": "svc-total-knee-replace",
+    "name": "Total Knee Replacement (TKR)",
+    "category": "Surgery",
+    "department": "Orthopedics",
+    "price": 185000,
+    "duration": "3-5 days stay",
+    "description": "Robotic-assisted total knee arthroplasty package including pre-op evaluation, implant, and inpatient care."
+  },
+  {
+    "id": "svc-cardiac-consult",
+    "name": "Cardiology Specialist Consultation",
+    "category": "Consultation",
+    "department": "Cardiology",
+    "price": 1500,
+    "duration": "30 mins",
+    "description": "Heart health assessment, ECG review, and preventive cardiac care planning with a senior cardiologist."
+  },
+  {
+    "id": "svc-echo-tmt",
+    "name": "2D Echo & TMT Cardiac Package",
+    "category": "Diagnostics",
+    "department": "Cardiology",
+    "price": 4500,
+    "duration": "60 mins",
+    "description": "Complete non-invasive cardiac screening combining 2D Echocardiography and Treadmill Stress Test."
+  },
+  {
+    "id": "svc-mri-knee",
+    "name": "MRI Knee / Joint Scan",
+    "category": "Diagnostics",
+    "department": "Radiology",
+    "price": 6500,
+    "duration": "45 mins",
+    "description": "High-resolution 3T MRI imaging for cartilage, meniscus, and ACL/PCL ligament assessment."
+  },
+  {
+    "id": "svc-physio-rehab",
+    "name": "Post-Op Physiotherapy & Rehab (10 Sessions)",
+    "category": "Rehabilitation",
+    "department": "Physiotherapy",
+    "price": 8500,
+    "duration": "10 sessions",
+    "description": "Guided mobility, strength, and gait recovery program tailored for post-surgical and sports injury patients."
+  },
+  {
+    "id": "svc-prp-therapy",
+    "name": "PRP Joint Injection Therapy",
+    "category": "Procedure",
+    "department": "Orthopedics",
+    "price": 12000,
+    "duration": "45 mins",
+    "description": "Ultrasound-guided Platelet-Rich Plasma therapy for early osteoarthritis and tendon recovery."
+  },
+  {
+    "id": "svc-health-checkup",
+    "name": "Executive Full Body Health Checkup",
+    "category": "Preventive Care",
+    "department": "General Medicine",
+    "price": 5500,
+    "duration": "3 hours",
+    "description": "Complete blood panel, lipid profile, liver & kidney function, ECG, chest X-ray, and physician review."
+  }
+]

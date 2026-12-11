@@ -10,6 +10,8 @@ import com.example.hospitalcrmbackend.common.exception.ResourceNotFoundException
 import com.example.hospitalcrmbackend.common.repository.CrmFollowUpTaskRepository;
 import com.example.hospitalcrmbackend.common.repository.CrmNoteRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -79,6 +81,25 @@ public class CrmCollaborationService {
         CrmNote note = noteRepository.findByIdAndOrganizationId(noteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Note not found: " + noteId));
         noteRepository.delete(note);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CrmTaskResponse> listAllTasks(UUID organizationId, UUID assignedToUserId, String status, Pageable pageable) {
+        String normalizedStatus = StringUtils.hasText(status) ? status.trim().toUpperCase() : null;
+        Page<CrmFollowUpTask> page;
+        if (assignedToUserId != null && normalizedStatus != null) {
+            page = taskRepository.findByOrganizationIdAndAssignedToUserIdAndStatusOrderByCreatedAtDesc(
+                    organizationId, assignedToUserId, normalizedStatus, pageable);
+        } else if (assignedToUserId != null) {
+            page = taskRepository.findByOrganizationIdAndAssignedToUserIdOrderByCreatedAtDesc(
+                    organizationId, assignedToUserId, pageable);
+        } else if (normalizedStatus != null) {
+            page = taskRepository.findByOrganizationIdAndStatusOrderByCreatedAtDesc(
+                    organizationId, normalizedStatus, pageable);
+        } else {
+            page = taskRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId, pageable);
+        }
+        return page.map(CrmCollaborationService::toTaskResponse);
     }
 
     @Transactional(readOnly = true)

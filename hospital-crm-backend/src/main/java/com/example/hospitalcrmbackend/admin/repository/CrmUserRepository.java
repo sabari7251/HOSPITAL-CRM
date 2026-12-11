@@ -12,6 +12,9 @@ public interface CrmUserRepository extends JpaRepository<CrmUser, UUID> {
     List<CrmUser> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId);
     List<CrmUser> findByOrganizationIdAndDepartmentOrderByFullNameAsc(UUID organizationId, DepartmentType department);
     Optional<CrmUser> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<CrmUser> findByOrganizationIdAndEmailIgnoreCase(UUID organizationId, String email);
+    Optional<CrmUser> findFirstByEmailIgnoreCase(String email);
     boolean existsByOrganizationIdAndEmailIgnoreCase(UUID organizationId, String email);
     long countByOrganizationIdAndRoleId(UUID organizationId, UUID roleId);
+    long countByOrganizationIdAndDepartment(UUID organizationId, DepartmentType department);
 }

@@ -317,6 +317,10 @@ export default function Admin() {
       department: 'SERVICE_DESK',
       roleId: roles[0]?.id || '',
       status: 'ACTIVE',
+      password: '',
+      shiftWindow: '',
+      primaryChannel: '',
+      departmentScope: '',
     });
     setUserDialogOpen(true);
   };
@@ -330,6 +334,7 @@ export default function Admin() {
       department: u.department,
       roleId: u.roleId || '',
       status: u.status,
+      password: '',
     });
     setUserDialogOpen(true);
   };
@@ -340,6 +345,7 @@ export default function Admin() {
       const payload: UserRequest = {
         ...userDraft,
         roleId: userDraft.roleId ? userDraft.roleId : null,
+        password: userDraft.password?.trim() ? userDraft.password.trim() : undefined,
       };
       if (editingUser) {
         const updated = await adminApi.updateUser(editingUser.id, payload, ctxHeaders);
@@ -948,6 +954,41 @@ export default function Admin() {
             value={userDraft.phone || ''}
             onChange={(e) => setUserDraft((p) => ({ ...p, phone: e.target.value }))}
           />
+          <TextField
+            label={editingUser ? 'New Password (optional)' : 'Password (min 6 chars)'}
+            type="password"
+            size="small"
+            value={userDraft.password || ''}
+            onChange={(e) => setUserDraft((p) => ({ ...p, password: e.target.value }))}
+            required={!editingUser}
+          />
+          {userDraft.department === 'SERVICE_DESK' && (
+            <TextField
+              label="Shift Window (optional)"
+              size="small"
+              placeholder="e.g., 9:00 AM - 6:00 PM"
+              value={userDraft.shiftWindow || ''}
+              onChange={(e) => setUserDraft((p) => ({ ...p, shiftWindow: e.target.value }))}
+            />
+          )}
+          {userDraft.department === 'CONTENT_MANAGER' && (
+            <TextField
+              label="Primary Channel (optional)"
+              size="small"
+              placeholder="e.g., GOOGLE, META, BLOGS"
+              value={userDraft.primaryChannel || ''}
+              onChange={(e) => setUserDraft((p) => ({ ...p, primaryChannel: e.target.value }))}
+            />
+          )}
+          {userDraft.department === 'MANAGER' && (
+            <TextField
+              label="Department Scope (optional)"
+              size="small"
+              placeholder="e.g., ALL, ORTHOPEDICS"
+              value={userDraft.departmentScope || ''}
+              onChange={(e) => setUserDraft((p) => ({ ...p, departmentScope: e.target.value }))}
+            />
+          )}
           <FormControl size="small">
             <InputLabel>Department</InputLabel>
             <Select

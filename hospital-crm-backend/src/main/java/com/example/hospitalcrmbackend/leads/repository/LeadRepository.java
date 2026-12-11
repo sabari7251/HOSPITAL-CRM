@@ -23,6 +23,43 @@ public interface LeadRepository extends JpaRepository<Lead, UUID> {
 
     Page<Lead> findAllByOrganizationIdAndLeadStatus(UUID organizationId, LeadStatus leadStatus, Pageable pageable);
 
+    Page<Lead> findAllByOrganizationIdAndAssignedToUserId(UUID organizationId, UUID assignedToUserId, Pageable pageable);
+
+    Page<Lead> findAllByOrganizationIdAndLeadStatusAndAssignedToUserId(
+            UUID organizationId, LeadStatus leadStatus, UUID assignedToUserId, Pageable pageable);
+
+    @Query("""
+            select l from Lead l
+            where l.organizationId = :organizationId
+              and l.assignedToUserId = :assignedToUserId
+              and (lower(l.firstName) like :lowerPattern
+                   or lower(coalesce(l.lastName, '')) like :lowerPattern
+                   or lower(coalesce(l.email, '')) like :lowerPattern
+                   or l.mobileNumber like :rawPattern)
+            """)
+    Page<Lead> searchByOrganizationIdAndAssignee(@Param("organizationId") UUID organizationId,
+                                                 @Param("assignedToUserId") UUID assignedToUserId,
+                                                 @Param("lowerPattern") String lowerPattern,
+                                                 @Param("rawPattern") String rawPattern,
+                                                 Pageable pageable);
+
+    @Query("""
+            select l from Lead l
+            where l.organizationId = :organizationId
+              and l.leadStatus = :status
+              and l.assignedToUserId = :assignedToUserId
+              and (lower(l.firstName) like :lowerPattern
+                   or lower(coalesce(l.lastName, '')) like :lowerPattern
+                   or lower(coalesce(l.email, '')) like :lowerPattern
+                   or l.mobileNumber like :rawPattern)
+            """)
+    Page<Lead> searchByOrganizationIdAndStatusAndAssignee(@Param("organizationId") UUID organizationId,
+                                                          @Param("status") LeadStatus status,
+                                                          @Param("assignedToUserId") UUID assignedToUserId,
+                                                          @Param("lowerPattern") String lowerPattern,
+                                                          @Param("rawPattern") String rawPattern,
+                                                          Pageable pageable);
+
     @Query("""
             select l from Lead l
             where l.organizationId = :organizationId
